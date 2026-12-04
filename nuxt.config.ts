@@ -24,10 +24,19 @@ export default defineNuxtConfig({
 
   experimental: {
     viewTransition: true,
-    crossOriginPrefetch: true,
     payloadExtraction: true,
     renderJsonPayloads: true,
     asyncContext: true,
+  },
+
+  hooks: {
+    'build:manifest'(manifest) {
+      // Cloudflare Workers rejects Sec-Purpose: prefetch requests with HTTP 503
+      // (cf-speculation-refused: prefetch refused: disabled for worker requests).
+      for (const file of Object.values(manifest)) {
+        file.prefetch = false
+      }
+    },
   },
 
   vite: {
