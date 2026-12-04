@@ -4,12 +4,12 @@ Domain language and boundaries for `fuad.work` and its Blog.
 
 ## Terminology
 
-- **Blog:** Git-authored Markdown section exposed at `/blog` and linked in primary navigation. *Avoid:* CMS, Notes, Writing, Articles.
-- **Blog Post:** A standalone Markdown page under `/blog/<slug>` with a title, description, category, and date. *Avoid:* entry, item, article.
-- **Achievement:** A concrete, outcome-backed bullet in a work experience entry. *Avoid:* responsibility, duty, task.
-- **Frontend Owner:** Public label for work where Serhii designed the frontend approach, guided implementation, reviewed code, and shipped it—without implying people management. *Avoid:* Frontend Lead, manager.
-- **Cross-product Terms and Consent Framework:** Public label for compliance-related frontend work shared across the Paybis website and **Paybis Widget**, without exposing internal architecture. *Avoid:* Compliance Engine, Terms of Service components.
-- **Paybis Widget:** Customer-facing embedded Paybis experience used by partner applications. *Avoid:* widget platform, embedded product.
+- **Blog:** Git-authored Markdown section exposed at `/blog` and linked in primary navigation. _Avoid:_ CMS, Notes, Writing, Articles.
+- **Blog Post:** A standalone Markdown page under `/blog/<slug>` with a title, description, category, and date. _Avoid:_ entry, item, article.
+- **Achievement:** A concrete, outcome-backed bullet in a work experience entry. _Avoid:_ responsibility, duty, task.
+- **Frontend Owner:** Public label for work where Serhii designed the frontend approach, guided implementation, reviewed code, and shipped it—without implying people management. _Avoid:_ Frontend Lead, manager.
+- **Cross-product Terms and Consent Framework:** Public label for compliance-related frontend work shared across the Paybis website and **Paybis Widget**, without exposing internal architecture. _Avoid:_ Compliance Engine, Terms of Service components.
+- **Paybis Widget:** Customer-facing embedded Paybis experience used by partner applications. _Avoid:_ widget platform, embedded product.
 
 ## Invariants
 

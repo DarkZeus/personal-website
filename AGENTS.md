@@ -4,16 +4,21 @@ Guidance for coding agents working in `/Users/fuad/code/fuad.work`.
 
 ## Project Overview
 
-Personal portfolio and engineering evidence hub for **Serhii Resnianskyi**, built with **Nuxt 4** (Vue 3), **Tailwind CSS v4** (100% OKLCH design tokens), and **@nuxt/content** (static Markdown Blog). Deployed as a static site (SSG) to Cloudflare Workers at `https://fuad.work/`.
+Personal portfolio and engineering evidence hub for **Serhii Resnianskyi**, built with **Nuxt 4** (Vue 3), **Tailwind CSS v4** (100% 0-chroma OKLCH Monolith daylight monochrome design system), and **@nuxt/content** (static Markdown Blog). Deployed as a static site (SSG) to Cloudflare Workers at `https://fuad.work/`.
 
 ## Commands
 
 ```bash
 pnpm dev          # Start dev server on http://localhost:3000
 pnpm dev:mobile   # Dev server exposed on 0.0.0.0 with tunnel
+pnpm lint         # Run Oxlint with tsrs type-aware linting and type-checking
+pnpm lint:fix     # Auto-fix Oxlint issues
+pnpm format       # Format code and sort imports/Tailwind classes with Oxfmt
+pnpm format:check # Verify formatting with Oxfmt
 pnpm typecheck    # Run Nuxt TypeScript / vue-tsc type checking
+pnpm typecheck:ts # Run fast Rust tsrs type checking on TypeScript files
 pnpm build        # Generate static site (nuxt generate --preset static)
-pnpm check        # Run typecheck + static build
+pnpm check        # Run lint + format:check + typecheck + static build
 pnpm preview      # Build and preview locally via Wrangler
 pnpm deploy       # Build and deploy via Wrangler (wrangler.jsonc)
 ```
@@ -21,41 +26,51 @@ pnpm deploy       # Build and deploy via Wrangler (wrangler.jsonc)
 ## Architecture
 
 ### Directory Structure
+
 - `app/` — Nuxt 4 application directory
-  - `pages/` — File-based routes: `/` (`index`), `/about`, `/projects`, `/blog`, `/blog/[slug]`, `/gear`, `/links`, `/contact`, and standalone `/card`
-  - `components/` — Scoped auto-imported components (`pathPrefix: false` in `nuxt.config.ts`):
-    - `ui/` — Shared primitives (`UiButton`, `UiInlineLink`, `UiBentoTile`, `UiPageHeader`, `UiStatusPill`, `UiMediaFrame`, `UiSplitBand`, `UiBulletList`, `UiBrandIcon`)
-    - `layout/` — Site chrome (`Navbar`, `Footer`)
-    - `home/`, `about/`, `blog/` — Page-scoped section components
-    - `content/` — Global MDC components for `@nuxt/content` (`ThemePicture`)
-    - `business-card/` — Isolated standalone `/card` WebGPU/WebGL2 renderer (explicitly imported, not auto-imported)
-  - `data/` — Typed single-source-of-truth content modules (`profile.ts`, `navigation.ts`, `projects.ts`, `home.ts`, `about.ts`, `contact.ts`, `gear.ts`)
-  - `composables/` — Shared composables (`usePageSeo.ts`, `useGlidingIndicator.ts`, `useDuration.ts`)
-  - `utils/` — Client utilities (`date.ts`)
-  - `layouts/` — `default.vue` (portfolio shell) and `card.vue` (standalone `/card`)
-  - `assets/css/main.css` — Single source of truth Tailwind v4 `@theme static` OKLCH tokens, `@utility` helpers, and `@layer components` bento/blog styles
-- `content/blog/` — Git-authored Markdown Blog Posts (rendered statically at `/blog/<slug>`)
+  - `pages/` — File-based routes:
+    - `index.vue` — Single-page Monolith portfolio (`/`) covering intro, Experience, Projects, Blog, Education, and Contact
+    - `blog/index.vue` — Blog index (`/blog`)
+    - `blog/[slug].vue` — Static Blog Post page (`/blog/<slug>`)
+    - `card.vue` — Isolated standalone holographic business card (`/card`)
+  - `components/` — Auto-imported shared primitives (`pathPrefix: false` in `nuxt.config.ts`):
+    - `PageShell.vue`, `SectionBlock.vue`, `DatumRow.vue`, `ActionLink.vue`, `BlogPostList.vue`, `BlogLightbox.vue`, `ProjectPreviewTrigger.vue`
+    - `content/ThemePicture.vue` — Global MDC component for `@nuxt/content` (`global: true, pathPrefix: false`)
+    - `business-card/` — Isolated standalone `/card` WebGPU/WebGL2 renderer (`HoloIdentityCard.vue`, `holoMaterialRenderer.ts`; explicitly imported, excluded from auto-import)
+  - `data/` — Typed single-source-of-truth content modules:
+    - `portfolio.ts` — `workRecords`, `experienceRecords`, `educationRecord`, and shared domain types
+    - `profile.ts` — `profile` identity/contact constants and `socials` links
+  - `composables/` — Shared composables:
+    - `useBlogPosts.ts` — Newest-first `@nuxt/content` query with `.select('path', 'title', 'description', 'date', 'category')` payload trimming
+    - `usePageSeo.ts` — Unified titles, descriptions, OG/Twitter meta, and canonical URLs
+  - `utils/` — Client utilities (`date.ts` for UTC blog dates and live tenure formatting)
+  - `layouts/` — `default.vue` (Monolith portfolio shell) and `card.vue` (standalone `/card`)
+  - `assets/css/main.css` — Single source of truth for Tailwind v4 `@theme static` 0-chroma OKLCH tokens, base typography, `.focus-ring`, `.monolith-link`, `.blog-prose`, reduced-motion, and print styles
+- `content/blog/` — Git-authored Markdown Blog Posts (validated by `content.config.ts`, pre-rendered at `/blog/<slug>`)
 - `utils/experience.ts` — Shared career duration helper imported by `nuxt.config.ts`
-- `public/` — Static assets including `serhii-resnianskyi-cv.pdf` and `images/`
+- `public/` — Static assets (`serhii-resnianskyi-cv.pdf`, `serhii-resnianskyi.vcf`, `images/`, `favicon.svg`, `favicon.ico`, `sw.js`) and Cloudflare static config (`_headers`, `_redirects`, `_robots.txt`)
 
 ### Technology Stack
-- **Framework:** Nuxt 4 (`^4.3.0`) with Vue 3 `<script setup lang="ts">`
-- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) with 100% OKLCH `@theme static` tokens
-- **Content:** `@nuxt/content` v3 (Markdown + Zod v4 schema in `content.config.ts`, `github-dark-dimmed` code highlighting)
-- **Images & SEO:** `@nuxt/image`, `@nuxtjs/seo` (sitemap prerendered with `zeroRuntime: true`, `ogImage` disabled in favor of static OG image)
-- **Icons:** `@heroicons/vue` + `UiBrandIcon` for brand marks
-- **Standalone `/card`:** `typegpu`, `@typegpu/gl`, `unplugin-typegpu`, `qrcode.vue`
-- **Deployment:** Static SSG + Cloudflare Wrangler (`wrangler.jsonc`)
+
+- **Framework:** Nuxt 4 (`^4.7.1`) with Vue 3 `<script setup lang="ts">`, Vite 8 / Rolldown / Oxc (with client `dropConsole`/`dropDebugger` minification)
+- **Styling:** Tailwind CSS v4 (`^4.3.5` via `@tailwindcss/vite`) with 100% 0-chroma OKLCH `@theme static` tokens
+- **Content:** `@nuxt/content` (`^3.17.0`) with Markdown + Zod v4 (`^4.6.7`) schema in `content.config.ts`, `github-light` syntax highlighting, and `.select(...)` payload trimming in `useBlogPosts.ts`
+- **Images:** `@nuxt/image` (`2.2.1`) generating responsive AVIF/WebP/fallback sources in `ProjectPreviewTrigger.vue` and `ThemePicture.vue`
+- **SEO:** `@nuxtjs/seo` (`^6.1.0`) with `sitemap.zeroRuntime: true` and unused modules disabled (`ogImage`, `schemaOrg`, `linkChecker`, `skewProtection`, `aiReady`)
+- **Standalone `/card`:** `typegpu`, `@typegpu/gl`, `unplugin-typegpu`, `qrcode.vue`, `@heroicons/vue`
+- **Linting, Formatting & Typechecking:** `oxlint` (`.oxlintrc.json`) + `tsrs` (Rust TypeScript compiler / type-aware lint backend), `oxfmt` (`.oxfmtrc.json` with import, package.json, and Tailwind v4 class sorting), and `vue-tsc` (`nuxt typecheck`)
+- **Deployment:** Static SSG + Cloudflare Workers static assets via Wrangler (`wrangler.jsonc`), `public/_redirects` (301s for legacy routes), and `public/_headers` (immutable asset caching)
 - **Package Manager:** `pnpm`
 
 ### Important Patterns & Domain Rules
-1. **Strict TypeScript:** Always use `<script setup lang="ts">` and verify changes with `pnpm check` (`pnpm typecheck && pnpm build`).
-2. **100% OKLCH Design System:** Keep all main portfolio colors in OKLCH via `@theme static` tokens (`bg-ground`, `bg-surface`, `bg-paper`, `bg-dark`, `border-line`, `border-dark-line`, `text-ink`, `text-accent`, etc.). Never reintroduce legacy Tailwind v3 configs or hex colors on main portfolio surfaces.
-3. **Typed Data Layer:** Keep profile info, links, projects, experience, and gear in `app/data/` instead of duplicating literals across pages.
+
+1. **Strict TypeScript, Linting & Formatting:** Always use `<script setup lang="ts">` and verify changes with `pnpm check` (`pnpm lint && pnpm format:check && pnpm typecheck && pnpm build`).
+2. **100% 0-Chroma OKLCH Monolith Design System:** Keep all main portfolio colors in 0-chroma OKLCH via `@theme static` tokens (`bg-canvas`, `bg-well`, `text-ink`, `text-ink-secondary`, `text-ink-meta`, `text-ink-quiet`, `border-line`, `border-line-strong`, `bg-code-bg`). Never introduce hex colors, chromatic accents, dark-mode chrome, or legacy Tailwind v3 configs on main portfolio surfaces. See `DESIGN.md`.
+3. **Typed Data Layer:** Keep profile info, links, projects, experience, and education in `app/data/profile.ts` and `app/data/portfolio.ts` instead of duplicating literals across pages.
 4. **SEO:** Use `usePageSeo()` on every public portfolio page so titles, descriptions, OG tags, and canonical URLs stay consistent without doubled titles.
 5. **Domain Language (`CONTEXT.md` / `PRODUCT.md`):**
    - Always use **Blog** and **Blog Post** (never "Writing", "Notes", or "Articles").
-   - Preserve exact NDA-safe labels: **Cross-product Terms and Consent Framework**, **Paybis Widget**, and LeverX's confidentiality note.
-   - For **Yata**, never name LLM providers (refer to streaming cloud & on-device offline engines / Chrome Built-in AI).
-   - For **YAFFW**, never mention FFmpeg; keep landing URL and actions accurate.
-6. **Standalone `/card`:** Keep `app/pages/card.vue`, `app/layouts/card.vue`, and `app/components/business-card/**` isolated from main portfolio chrome and tokens.
+   - Preserve exact NDA-safe labels: **Cross-product Terms and Consent Framework**, **Paybis Widget**, **Frontend Owner**, and LeverX's confidentiality note (`Client projects completed under confidentiality agreements.`).
+   - For **Yata**, never name LLM providers and use plain English ("runs online or offline in the browser" — avoid technical jargon such as "streaming cloud" or "Chrome Built-in AI").
+   - For **YAFFW**, never mention FFmpeg; currently features **Cut** and **Audio** workspaces only; keep landing, app, and GitHub URLs accurate.
+6. **Standalone `/card`:** Keep `app/pages/card.vue`, `app/layouts/card.vue`, and `app/components/business-card/**` strictly isolated from main portfolio chrome and Monolith tokens.

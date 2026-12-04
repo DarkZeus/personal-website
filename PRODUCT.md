@@ -13,26 +13,30 @@ web
 
 ## Purpose
 
-`fuad.work` is Serhii's public portfolio and evidence hub. It brings career history, measurable outcomes, selected projects, the Blog, workstation notes, CV download, and direct contact routes into one place.
+`fuad.work` is Serhii's public portfolio and engineering evidence hub. It brings career history, measurable outcomes, selected projects, the Blog, education, CV download, and direct contact routes together on one fast-scanning Monolith portfolio sheet, backed by standalone Blog Post write-ups and a shareable digital card.
 
 Success means starting relevant conversations for full-time remote or hybrid engineering roles and focused technical work, while giving readers honest, concrete material.
 
 ## Positioning
 
-Serhii is a software engineer with 8+ years of experience shipping production web interfaces and full-stack systems across React, Vue, and TypeScript. Claims are backed by specific outcomes (Paybis Widget performance and consent work, LeverX rendering and Vite migrations), live projects (Yata, YAFFW), and engineering case studies rather than generic skill lists.
+Serhii is a software engineer with 8+ years of experience shipping production web interfaces and full-stack systems across React, Vue, and TypeScript. Claims are backed by specific outcomes (Paybis Widget performance and Cross-product Terms and Consent Framework work, LeverX rendering and Vite migrations), live projects (Yata, YAFFW), and engineering Blog Posts rather than generic skill lists.
 
 ## Operating Context
 
-- **Public surfaces:** Home (`/`), About (`/about`), Projects (`/projects`), Blog (`/blog`), Gear (`/gear`), Links (`/links`), Contact (`/contact`), and the standalone digital card (`/card`).
-- **CV & contact:** Direct PDF résumé download (`public/serhii-resnianskyi-cv.pdf`) and direct links to email, Telegram, LinkedIn, and GitHub—no contact form backend.
+- **Public surfaces:**
+  - Single-page portfolio (`/`) — intro, Experience (`#experience`), Projects (`#projects`), Blog (`#blog`), Education (`#education`), and Contact (`#contact`).
+  - Blog index (`/blog`) and individual Blog Posts (`/blog/<slug>`).
+  - Standalone holographic digital business card (`/card`).
+- **Legacy route redirects (`public/_redirects`):** Static `301` redirects preserve older URLs cleanly (`/about` → `/#experience`, `/projects` → `/#projects`, `/gear` → `/`, `/links` → `/#contact`, `/contact` → `/#contact`).
+- **CV & contact:** Direct PDF résumé (`public/serhii-resnianskyi-cv.pdf`), vCard download on `/card` (`public/serhii-resnianskyi.vcf`), and direct links to email (with inline Copy), Telegram, LinkedIn, GitHub, and Twitter / X—no contact form backend.
 - **Blog:** Git-authored Markdown in `content/blog/`, sorted newest-first and pre-rendered at build time. Every Blog Post has its own URL.
 - **Location & availability:** Based in Chernihiv, Ukraine; open to full-time remote or hybrid positions.
 
 ## Constraints
 
-- **Static output:** Nuxt SSG (`nuxt generate --preset static`). Public pages must not depend on a runtime database.
+- **Static output:** Nuxt SSG (`nuxt generate --preset static`) deployed to Cloudflare Workers static assets. Public pages must not depend on a runtime database.
 - **Lightweight Blog:** Plain Markdown in Git—no CMS, visual editor, or runtime D1 requirement.
-- **Truthful project status:** Clearly distinguish live, closed-beta, and in-progress work.
+- **Truthful project status:** Clearly distinguish live and open-source work, and keep feature claims accurate (for example, Yata runs online or offline in the browser without naming LLM providers; YAFFW features Cut and Audio workspaces without mentioning FFmpeg).
 - **NDA boundaries:** Confidential client work stays unnamed; never invent client logos, testimonials, or unverified metrics.
 - **Accessibility:** Public pages must meet WCAG 2.2 AA (keyboard navigation, contrast, reduced motion, responsive reflow).
 
@@ -45,13 +49,12 @@ Serhii is a software engineer with 8+ years of experience shipping production we
 
 ## Evidence on Hand
 
-- Résumé PDF: `public/serhii-resnianskyi-cv.pdf`
-- Experience, impact metrics, education, courses, and skills: `app/pages/about/index.vue`
-- Selected projects and status: `app/pages/projects/index.vue`
+- Résumé PDF & contact vCard: `public/serhii-resnianskyi-cv.pdf`, `public/serhii-resnianskyi.vcf`
+- Experience, projects, and education single source of truth: `app/data/portfolio.ts`
+- Identity, contact channels, and social profiles single source of truth: `app/data/profile.ts`
 - Blog Post — career-page monitor: `content/blog/career-page-monitor-case-study.md`
 - Blog Post — Yata translation app: `content/blog/building-yata-a-translation-app-in-a-couple-of-evenings.md`
 - Imagery: `public/images/`
-- Contact & profiles: `app/pages/contact/index.vue`, `app/pages/links/index.vue`
 
 ## Principles
 

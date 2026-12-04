@@ -1,155 +1,72 @@
 <template>
-  <article
-    v-if="post"
-    ref="articleRef"
-    class="bento-shell space-y-2 sm:space-y-3"
-    :class="{ 'is-focus-mode': focusMode }"
-  >
-    <UiBentoTile
-      ref="headerTileRef"
-      as="header"
-      tone="surface"
-      padding="none"
-      class="blog-post-header p-7 sm:p-10 lg:p-14"
-    >
-      <div class="mx-auto max-w-[46rem]">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <UiButton
-            variant="ghost"
-            size="sm"
-            mono
-            to="/blog"
-            class="blog-post-back text-ink"
-          >
-            <ArrowLeftIcon class="blog-post-back-arrow h-3.5 w-3.5" aria-hidden="true" />
-            <span>Blog</span>
-          </UiButton>
+  <PageShell>
+    <template #nav>
+      <ActionLink to="/"> ← {{ profile.name }} </ActionLink>
+      <ActionLink to="/#blog" muted> Blog </ActionLink>
+      <ActionLink :href="profile.resumePath" new-tab muted> CV (PDF) </ActionLink>
+    </template>
 
-          <BlogReadingPill
-            v-model:text-size="textSize"
-            v-model:focus-mode="focusMode"
-            :visible="showFloatingPill"
-            :progress="progress"
-            :chapter-title="activeChapterTitle"
-            @scroll-top="scrollToTop"
-          />
-        </div>
+    <article>
+      <header class="mb-12 sm:mb-14">
+        <p class="text-sm leading-[1.5] text-ink-meta tabular-nums">
+          <time :datetime="publishedDateTime">{{ formattedDate }}</time>{{ ' '
+          }}<span class="text-ink-quiet" aria-hidden="true">·</span>{{ ' '
+          }}<span>{{ currentPost.category }}</span>
+        </p>
 
-        <div class="blog-post-header-meta">
-          <p class="mt-8 m-0 flex flex-wrap items-center gap-x-3 gap-y-1 taste-mono taste-tabular text-[12.5px] text-ink-soft">
-            <UiStatusPill tone="paper" size="sm">{{ post.category }}</UiStatusPill>
-            <time :datetime="publishedDateTime">{{ formattedDate }}</time>
-          </p>
-
-          <h1 class="mt-4 m-0 text-[clamp(1.85rem,3.6vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.025em] text-ink text-balance">
-            {{ post.title }}
-          </h1>
-
-          <p class="mt-5 m-0 max-w-[60ch] text-[16px] leading-[1.6] tracking-[-0.005em] text-ink-soft text-pretty">
-            {{ post.description }}
-          </p>
-        </div>
-      </div>
-    </UiBentoTile>
-
-    <UiBentoTile
-      tone="paper"
-      padding="none"
-      class="blog-post-paper relative p-7 sm:p-10 lg:p-14"
-    >
-      <div class="relative mx-auto max-w-[46rem]">
-        <div ref="contentRootRef" :style="{ '--reader-font-size': activeFontSize }">
-          <ContentRenderer
-            :value="post"
-            :components="contentComponents"
-            class="blog-content blog-post-prose"
-          />
-        </div>
-
-        <!-- Quiet desktop margin outline (xl+ gutter only; preserves exact 46rem centered prose column) -->
-        <aside
-          v-if="headings.length"
-          aria-label="Blog Post sections"
-          class="blog-post-outline hidden xl:block xl:absolute xl:top-0 xl:left-[calc(100%+1.75rem)] xl:bottom-0 xl:w-[11rem] 2xl:left-[calc(100%+2.5rem)] 2xl:w-[13rem]"
+        <h1
+          class="mt-3 text-[clamp(1.625rem,3vw,2.125rem)] leading-[1.14] font-medium tracking-[-0.025em] [text-wrap:balance] text-ink"
         >
-          <div class="sticky top-[96px]">
-            <p class="m-0 taste-mono text-[11px] uppercase tracking-[0.07em] text-ink-soft/80">
-              On this page
-            </p>
-            <nav ref="tocNavRef" class="relative mt-3 border-l border-line pl-3.5">
-              <span
-                class="blog-post-toc-tick pointer-events-none absolute -left-[1.5px] top-0 w-[2px] rounded-full bg-accent"
-                :class="{ 'is-ready': tocReady }"
-                :style="tocTickStyle"
-                aria-hidden="true"
-              />
-              <ul class="m-0 list-none space-y-2 p-0">
-                <li
-                  v-for="(heading, idx) in headings"
-                  :key="heading.id"
-                >
-                  <button
-                    :ref="bindTocBtnRef(idx)"
-                    type="button"
-                    class="blog-post-toc-btn taste-focus block w-full text-left text-[12.5px] leading-[1.4]"
-                    :class="activeHeadingId === heading.id ? 'font-medium text-ink' : 'text-ink-soft/85'"
-                    @click="scrollToHeading(heading.id)"
-                  >
-                    {{ heading.text }}
-                  </button>
-                </li>
-              </ul>
-            </nav>
-          </div>
-        </aside>
-      </div>
-    </UiBentoTile>
+          {{ currentPost.title }}
+        </h1>
 
-    <!-- Two-up Blog Post study shelf below the paper tile -->
-    <BlogPostShelf
-      v-if="allPosts?.length"
-      :posts="allPosts"
-      :current-path="post.path"
-      :dimmed="focusMode"
-    />
-  </article>
+        <p class="mt-4 max-w-[58ch] text-base leading-[1.6] text-ink-secondary">
+          {{ currentPost.description }}
+        </p>
+      </header>
+
+      <div ref="proseRef">
+        <ContentRenderer :value="currentPost" :components="contentComponents" class="blog-prose" />
+      </div>
+
+      <BlogLightbox :container="proseRef" />
+    </article>
+
+    <SectionBlock
+      v-if="otherPosts.length"
+      title="More Blog Posts"
+      heading-id="more-blog-posts-heading"
+      print-hide
+      class="mt-20 sm:mt-24"
+    >
+      <BlogPostList :posts="otherPosts" />
+    </SectionBlock>
+  </PageShell>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { ComponentPublicInstance } from 'vue'
-import { ArrowLeftIcon } from '@heroicons/vue/24/outline'
+import { computed, ref } from 'vue'
+
 import { ContentRenderer, NuxtPicture, ThemePicture } from '#components'
-
-interface TocLink {
-  id: string
-  depth: number
-  text: string
-}
-
-const textSizeMap = {
-  sm: '0.9375rem',
-  md: '1rem',
-  lg: '1.09375rem',
-} as const
-
-type TextSize = keyof typeof textSizeMap
+import type { BlogPostSummary } from '~/data/portfolio'
+import { profile } from '~/data/profile'
+import { formatBlogDate, formatDateTime } from '~/utils/date'
 
 const contentComponents = {
   'nuxt-picture': NuxtPicture,
   'theme-picture': ThemePicture,
 }
 
-const route = useRoute()
-const postPath = computed(() => `/blog/${route.params.slug}`)
+const proseRef = ref<HTMLElement | null>(null)
 
-const [{ data: post }, { data: allPosts }] = await Promise.all([
-  useAsyncData(postPath.value, () => {
+const route = useRoute()
+const postPath = computed(() => route.path.replace(/\/+$/, ''))
+
+const [{ data: post }, allPosts] = await Promise.all([
+  useAsyncData(`blog-post:${postPath.value}`, () => {
     return queryCollection('blog').path(postPath.value).first()
   }),
-  useAsyncData('blog-post-shelf', () => {
-    return queryCollection('blog').order('date', 'DESC').all()
-  }),
+  useBlogPosts('blog-post-siblings'),
 ])
 
 if (!post.value) {
@@ -171,236 +88,7 @@ usePageSeo({
   publishedTime: publishedDateTime,
 })
 
-const articleRef = ref<HTMLElement | null>(null)
-const headerTileRef = ref<ComponentPublicInstance | null>(null)
-const contentRootRef = ref<HTMLElement | null>(null)
-
-const textSize = ref<TextSize>('md')
-const focusMode = ref(false)
-const progress = ref(0)
-const showFloatingPill = ref(false)
-const activeHeadingId = ref('')
-const activeChapterTitle = ref(currentPost.title)
-
-let rafId: number | null = null
-
-const activeFontSize = computed(() => textSizeMap[textSize.value])
-
-const headings = computed<TocLink[]>(() => {
-  const body = post.value?.body as { toc?: { links?: TocLink[] } } | null | undefined
-  const links = body?.toc?.links
-  if (!Array.isArray(links)) return []
-  return links
-    .filter((link): link is TocLink => Boolean(link && typeof link.id === 'string' && typeof link.text === 'string'))
-    .map(link => ({
-      id: link.id,
-      depth: typeof link.depth === 'number' ? link.depth : 2,
-      text: link.text,
-    }))
-})
-
-const activeHeadingIndex = computed(() => {
-  const idx = headings.value.findIndex(h => h.id === activeHeadingId.value)
-  return idx >= 0 ? idx : 0
-})
-
-const {
-  containerRef: tocNavRef,
-  ready: tocReady,
-  style: tocTickStyle,
-  setItemRef: setTocBtnRef,
-  measure: measureTocTick,
-} = useGlidingIndicator({
-  activeIndex: activeHeadingIndex,
-  minHeight: 14,
-  observeWindowResize: true,
-})
-
-function bindTocBtnRef(index: number) {
-  return (el: Element | ComponentPublicInstance | null) => {
-    setTocBtnRef(el, index)
-  }
-}
-
-function measureScroll() {
-  rafId = null
-  if (typeof window === 'undefined') return
-
-  const articleEl = articleRef.value
-  if (articleEl) {
-    const rect = articleEl.getBoundingClientRect()
-    const totalScrollable = Math.max(1, rect.height - window.innerHeight * 0.78)
-    const scrolled = Math.max(0, -rect.top)
-    progress.value = Math.min(1, Math.max(0, scrolled / totalScrollable))
-  }
-
-  const headerEl = headerTileRef.value?.$el instanceof HTMLElement ? headerTileRef.value.$el : null
-  if (headerEl) {
-    showFloatingPill.value = headerEl.getBoundingClientRect().bottom < 68
-  }
-
-  const root = contentRootRef.value
-  let currentId = headings.value[0]?.id ?? ''
-  let currentChapter = post.value?.title ?? currentPost.title
-  if (root && headings.value.length) {
-    for (const heading of headings.value) {
-      const el = root.querySelector<HTMLElement>(`#${CSS.escape(heading.id)}`)
-      if (el && el.getBoundingClientRect().top <= 165) {
-        currentId = heading.id
-        currentChapter = heading.text
-      }
-    }
-  }
-
-  activeChapterTitle.value = currentChapter
-  if (currentId !== activeHeadingId.value) {
-    activeHeadingId.value = currentId
-  }
-}
-
-function onScroll() {
-  if (rafId !== null) return
-  rafId = requestAnimationFrame(measureScroll)
-}
-
-function scrollToHeading(id: string) {
-  const root = contentRootRef.value
-  const target = root?.querySelector<HTMLElement>(`#${CSS.escape(id)}`)
-  if (!target) return
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-}
-
-function scrollToTop() {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
-}
-
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && focusMode.value) {
-    focusMode.value = false
-  }
-}
-
-watch(focusMode, (enabled) => {
-  if (typeof document === 'undefined') return
-  if (enabled) {
-    document.documentElement.setAttribute('data-blog-focus', 'true')
-  } else {
-    document.documentElement.removeAttribute('data-blog-focus')
-  }
-})
-
-watch(textSize, async () => {
-  await nextTick()
-  measureScroll()
-})
-
-watch(
-  () => post.value?.path,
-  async () => {
-    activeHeadingId.value = headings.value[0]?.id ?? ''
-    activeChapterTitle.value = post.value?.title ?? currentPost.title
-    await nextTick()
-    measureTocTick()
-    measureScroll()
-  },
-)
-
-onMounted(async () => {
-  activeHeadingId.value = headings.value[0]?.id ?? ''
-  await nextTick()
-  measureTocTick()
-  measureScroll()
-  window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', onScroll, { passive: true })
-  window.addEventListener('keydown', onKeydown)
-})
-
-onBeforeUnmount(() => {
-  if (rafId !== null) cancelAnimationFrame(rafId)
-  window.removeEventListener('scroll', onScroll)
-  window.removeEventListener('resize', onScroll)
-  window.removeEventListener('keydown', onKeydown)
-  if (typeof document !== 'undefined') {
-    document.documentElement.removeAttribute('data-blog-focus')
-  }
+const otherPosts = computed<BlogPostSummary[]>(() => {
+  return allPosts.value.filter((item) => item.path !== currentPost.path)
 })
 </script>
-
-<style scoped>
-.blog-post-header-meta,
-.blog-post-outline,
-.blog-post-paper {
-  transition: opacity 220ms ease-out, box-shadow 220ms ease-out;
-}
-
-.is-focus-mode .blog-post-header-meta {
-  opacity: 0.42;
-}
-
-.is-focus-mode .blog-post-header:hover .blog-post-header-meta,
-.is-focus-mode .blog-post-header:focus-within .blog-post-header-meta {
-  opacity: 1;
-}
-
-.is-focus-mode .blog-post-outline {
-  opacity: 0.16;
-}
-
-.is-focus-mode .blog-post-outline:hover,
-.is-focus-mode .blog-post-outline:focus-within {
-  opacity: 1;
-}
-
-.is-focus-mode .blog-post-paper {
-  box-shadow:
-    0 0 0 1px oklch(50.74% 0.1843 259.53 / 0.16),
-    0 18px 48px -16px oklch(25.10% 0.0378 259.97 / 0.12);
-}
-
-.blog-post-back-arrow {
-  transition: transform 180ms var(--ease-snappy);
-}
-
-.blog-post-toc-tick.is-ready {
-  transition:
-    transform 220ms var(--ease-snappy),
-    height 220ms var(--ease-snappy);
-}
-
-.blog-post-toc-btn {
-  transition: color 150ms ease-out;
-}
-
-.blog-post-prose {
-  font-size: var(--reader-font-size, 1rem);
-  transition: font-size 160ms ease-out;
-}
-
-.blog-post-prose :deep(h2) {
-  scroll-margin-top: 136px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .blog-post-back:hover .blog-post-back-arrow {
-    transform: translateX(-2px);
-  }
-
-  .blog-post-toc-btn:hover {
-    color: var(--color-ink);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blog-post-header-meta,
-  .blog-post-outline,
-  .blog-post-paper,
-  .blog-post-back-arrow,
-  .blog-post-toc-tick.is-ready,
-  .blog-post-toc-btn,
-  .blog-post-prose {
-    transition: none !important;
-  }
-}
-</style>

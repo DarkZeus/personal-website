@@ -1,48 +1,56 @@
 {
-	"name": "personal-website",
-	"private": true,
-	"type": "module",
-	"scripts": {
-		"build": "nuxt generate --preset static",
-		"check": "pnpm typecheck && pnpm build",
-		"deploy": "pnpm build && wrangler deploy --config wrangler.jsonc",
-		"dev": "nuxt dev --port 3000",
-		"dev:mobile": "nuxt dev --port 3000 --host 0.0.0.0 --tunnel",
-		"generate": "nuxt generate --preset static",
-		"postinstall": "nuxt prepare",
-		"preview": "pnpm build && wrangler dev --config wrangler.jsonc",
-		"typecheck": "nuxt typecheck"
-	},
-	"devDependencies": {
-		"@webgpu/types": "0.1.71",
-		"nuxt": "^4.3.0",
-		"typescript": "^5.9.3",
-		"unplugin-typegpu": "0.12.1",
-		"vue-tsc": "^3.1.5",
-		"wrangler": "^4.123.0"
-	},
-	"dependencies": {
-		"@heroicons/vue": "^2.2.0",
-		"@nuxt/content": "^3.13.0",
-		"@nuxt/image": "2.0.0",
-		"@nuxtjs/seo": "^3.3.0",
-		"@tailwindcss/vite": "^4.3.3",
-		"@typegpu/gl": "0.12.1",
-		"better-sqlite3": "^12.9.0",
-		"qrcode.vue": "^3.10.0",
-		"tailwindcss": "^4.3.3",
-		"typegpu": "0.12.0",
-		"zod": "^4.4.3"
-	},
-	"packageManager": "pnpm@10.13.1+sha512.37ebf1a5c7a30d5fabe0c5df44ee8da4c965ca0c5af3dbab28c3a1681b70a256218d05c81c9c0dcf767ef6b8551eb5b960042b9ed4300c59242336377e01cfad",
-	"pnpm": {
-		"onlyBuiltDependencies": [
-			"@parcel/watcher",
-			"@tailwindcss/oxide",
-			"better-sqlite3",
-			"esbuild",
-			"sharp",
-			"workerd"
-		]
-	}
+  "name": "personal-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt generate --preset static",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm build",
+    "deploy": "pnpm build && wrangler deploy --config wrangler.jsonc",
+    "dev": "nuxt dev --port 3000",
+    "dev:mobile": "nuxt dev --port 3000 --host 0.0.0.0 --tunnel",
+    "format": "oxfmt --write",
+    "format:check": "oxfmt --check",
+    "generate": "nuxt generate --preset static",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "postinstall": "nuxt prepare",
+    "preview": "pnpm build && wrangler dev --config wrangler.jsonc",
+    "typecheck": "nuxt typecheck",
+    "typecheck:ts": "tsrs --noEmit --pretty"
+  },
+  "dependencies": {
+    "@heroicons/vue": "^2.2.0",
+    "@nuxt/content": "^3.17.0",
+    "@nuxt/image": "2.2.1",
+    "@nuxtjs/seo": "^6.1.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@typegpu/gl": "0.12.11",
+    "better-sqlite3": "^13.2.0",
+    "qrcode.vue": "^3.11.1",
+    "tailwindcss": "^4.3.5",
+    "typegpu": "0.12.12",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@webgpu/types": "0.1.74",
+    "nuxt": "^4.7.1",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "tsrs": "7.1.0-beta.tsrs9",
+    "typescript": "^6.0.3",
+    "unplugin-typegpu": "0.12.9",
+    "vue-tsc": "^3.3.14",
+    "wrangler": "^4.171.0"
+  },
+  "packageManager": "pnpm@10.13.1+sha512.37ebf1a5c7a30d5fabe0c5df44ee8da4c965ca0c5af3dbab28c3a1681b70a256218d05c81c9c0dcf767ef6b8551eb5b960042b9ed4300c59242336377e01cfad",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@tailwindcss/oxide",
+      "better-sqlite3",
+      "esbuild",
+      "sharp",
+      "workerd"
+    ]
+  }
 }

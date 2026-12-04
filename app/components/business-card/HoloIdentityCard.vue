@@ -46,7 +46,11 @@
               ref="enableMotionButton"
               class="motion-permission-primary"
               type="button"
-              :disabled="motionState === 'requesting' || motionState === 'enabled' || motionState === 'unavailable'"
+              :disabled="
+                motionState === 'requesting' ||
+                motionState === 'enabled' ||
+                motionState === 'unavailable'
+              "
               :aria-busy="motionState === 'requesting'"
               @click="enableDeviceMotion"
             >
@@ -76,6 +80,7 @@
 <script setup lang="ts">
 import { LockClosedIcon } from '@heroicons/vue/24/outline'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+
 import { createHoloMaterialRenderer, type HoloMaterialRenderer } from './holoMaterialRenderer'
 
 type MotionState = 'idle' | 'requesting' | 'enabled' | 'denied' | 'skipped' | 'unavailable'
@@ -167,10 +172,12 @@ function hasTouchInput() {
 }
 
 function canUseOrientation() {
-  return !prefersReducedMotion.value
-    && window.isSecureContext
-    && 'DeviceOrientationEvent' in window
-    && hasTouchInput()
+  return (
+    !prefersReducedMotion.value &&
+    window.isSecureContext &&
+    'DeviceOrientationEvent' in window &&
+    hasTouchInput()
+  )
 }
 
 function isInsecureMobilePreview() {
@@ -179,7 +186,8 @@ function isInsecureMobilePreview() {
 
 function getMotionPermissionRequesters() {
   const requesters: Array<() => Promise<'granted' | 'denied'>> = []
-  const orientationApi = DeviceOrientationEvent as typeof DeviceOrientationEvent & MotionPermissionApi
+  const orientationApi = DeviceOrientationEvent as typeof DeviceOrientationEvent &
+    MotionPermissionApi
   if (typeof orientationApi.requestPermission === 'function') {
     requesters.push(orientationApi.requestPermission.bind(orientationApi))
   }
@@ -197,8 +205,7 @@ function getMotionPermissionRequesters() {
 function getStoredMotionPreference() {
   try {
     return sessionStorage.getItem(MOTION_PREFERENCE_KEY)
-  }
-  catch {
+  } catch {
     return null
   }
 }
@@ -206,8 +213,7 @@ function getStoredMotionPreference() {
 function storeMotionPreference(value: 'enabled' | 'skipped') {
   try {
     sessionStorage.setItem(MOTION_PREFERENCE_KEY, value)
-  }
-  catch {
+  } catch {
     // The card still works when session storage is unavailable.
   }
 }
@@ -233,7 +239,11 @@ function setInput(x: number, y: number) {
 }
 
 function handlePointerEnter(event: PointerEvent) {
-  if (prefersReducedMotion.value || (motionState.value === 'enabled' && event.pointerType !== 'touch')) return
+  if (
+    prefersReducedMotion.value ||
+    (motionState.value === 'enabled' && event.pointerType !== 'touch')
+  )
+    return
   handlePointerMove(event)
 }
 
@@ -258,7 +268,8 @@ function handlePointerMove(event: PointerEvent) {
 
 function handlePointerUp(event: PointerEvent) {
   if (pointerId !== event.pointerId) return
-  if (stage.value?.hasPointerCapture(event.pointerId)) stage.value.releasePointerCapture(event.pointerId)
+  if (stage.value?.hasPointerCapture(event.pointerId))
+    stage.value.releasePointerCapture(event.pointerId)
   pointerId = null
   pointerOverride = false
   if (motionState.value === 'enabled') setInput(sensorTarget.x, sensorTarget.y)
@@ -297,14 +308,19 @@ function handleMotionGateKeydown(event: KeyboardEvent) {
   }
 
   if (event.key !== 'Tab') return
-  const controls = [enableMotionButton.value, skipMotionButton.value]
-    .filter((control): control is HTMLButtonElement => Boolean(control && !control.disabled))
+  const controls = [enableMotionButton.value, skipMotionButton.value].filter(
+    (control): control is HTMLButtonElement => Boolean(control && !control.disabled),
+  )
   if (!controls.length) return
 
   const currentIndex = controls.indexOf(document.activeElement as HTMLButtonElement)
   const nextIndex = event.shiftKey
-    ? (currentIndex <= 0 ? controls.length - 1 : currentIndex - 1)
-    : (currentIndex >= controls.length - 1 ? 0 : currentIndex + 1)
+    ? currentIndex <= 0
+      ? controls.length - 1
+      : currentIndex - 1
+    : currentIndex >= controls.length - 1
+      ? 0
+      : currentIndex + 1
   event.preventDefault()
   controls[nextIndex]?.focus()
 }
@@ -328,12 +344,10 @@ function handleOrientation(event: DeviceOrientationEvent) {
   if (angle === 90) {
     sensorTarget.x = deltaBeta
     sensorTarget.y = -deltaGamma
-  }
-  else if (angle === 270) {
+  } else if (angle === 270) {
     sensorTarget.x = -deltaBeta
     sensorTarget.y = deltaGamma
-  }
-  else {
+  } else {
     sensorTarget.x = deltaGamma
     sensorTarget.y = deltaBeta
   }
@@ -374,7 +388,8 @@ function attachSensors() {
   if (sensorsAttached) return
   orientationOrigin.set = false
   window.addEventListener('deviceorientation', handleOrientation, { passive: true })
-  if ('DeviceMotionEvent' in window) window.addEventListener('devicemotion', handleDeviceMotion, { passive: true })
+  if ('DeviceMotionEvent' in window)
+    window.addEventListener('devicemotion', handleDeviceMotion, { passive: true })
   sensorsAttached = true
   motionState.value = 'enabled'
   void requestWakeLock()
@@ -394,8 +409,10 @@ async function requestDeviceMotion() {
 
   try {
     if (requesters.length) {
-      const permissions = await Promise.all(requesters.map(requestPermission => requestPermission()))
-      if (permissions.some(permission => permission !== 'granted')) {
+      const permissions = await Promise.all(
+        requesters.map((requestPermission) => requestPermission()),
+      )
+      if (permissions.some((permission) => permission !== 'granted')) {
         motionState.value = 'denied'
         return false
       }
@@ -410,14 +427,13 @@ async function requestDeviceMotion() {
 
 async function requestWakeLock() {
   keepAwake = true
-  if (document.hidden || wakeLock && !wakeLock.released) return
+  if (document.hidden || (wakeLock && !wakeLock.released)) return
   const wakeLockApi = (navigator as WakeLockNavigator).wakeLock
   if (!wakeLockApi) return
 
   try {
     wakeLock = await wakeLockApi.request('screen')
-  }
-  catch {
+  } catch {
     wakeLock = null
   }
 }
@@ -428,8 +444,7 @@ async function releaseWakeLock() {
   if (!activeLock || activeLock.released) return
   try {
     await activeLock.release()
-  }
-  catch {
+  } catch {
     // Losing a wake lock is harmless; the browser owns its lifecycle.
   }
 }
@@ -474,12 +489,10 @@ function applyFrame(now: number) {
   if (elapsed > 25) {
     slowFrameCount += 1
     fastFrameCount = 0
-  }
-  else if (elapsed < 18) {
+  } else if (elapsed < 18) {
     fastFrameCount += 1
     slowFrameCount = Math.max(0, slowFrameCount - 1)
-  }
-  else {
+  } else {
     slowFrameCount = Math.max(0, slowFrameCount - 1)
     fastFrameCount = 0
   }
@@ -487,8 +500,7 @@ function applyFrame(now: number) {
     renderScale = renderScale > 0.85 ? 0.78 : 0.62
     materialRenderer?.setRenderScale(renderScale)
     slowFrameCount = 0
-  }
-  else if (fastFrameCount >= 90 && renderScale < 1) {
+  } else if (fastFrameCount >= 90 && renderScale < 1) {
     renderScale = renderScale < 0.7 ? 0.78 : 1
     materialRenderer?.setRenderScale(renderScale)
     fastFrameCount = 0
@@ -532,18 +544,19 @@ function render(now: number) {
   frame = 0
   if (!visible || document.hidden || prefersReducedMotion.value) return
   applyFrame(now)
-  const unsettled = Math.abs(target.x - tilt.x) > 0.001
-    || Math.abs(target.y - tilt.y) > 0.001
-    || Math.abs(target.x - foil.x) > 0.001
-    || Math.abs(target.y - foil.y) > 0.001
-    || Math.abs(velocity.x) > 0.0005
-    || Math.abs(velocity.y) > 0.0005
-    || Math.abs(impulseTarget.x) > 0.001
-    || Math.abs(impulseTarget.y) > 0.001
-    || Math.abs(materialImpulse.x) > 0.001
-    || Math.abs(materialImpulse.y) > 0.001
-    || motionEnergy > 0.001
-    || motionEnergyTarget > 0.001
+  const unsettled =
+    Math.abs(target.x - tilt.x) > 0.001 ||
+    Math.abs(target.y - tilt.y) > 0.001 ||
+    Math.abs(target.x - foil.x) > 0.001 ||
+    Math.abs(target.y - foil.y) > 0.001 ||
+    Math.abs(velocity.x) > 0.0005 ||
+    Math.abs(velocity.y) > 0.0005 ||
+    Math.abs(impulseTarget.x) > 0.001 ||
+    Math.abs(impulseTarget.y) > 0.001 ||
+    Math.abs(materialImpulse.x) > 0.001 ||
+    Math.abs(materialImpulse.y) > 0.001 ||
+    motionEnergy > 0.001 ||
+    motionEnergyTarget > 0.001
   if (unsettled) frame = requestAnimationFrame(render)
 }
 
@@ -581,20 +594,22 @@ function handleVisibilityChange() {
 onMounted(async () => {
   motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
   prefersReducedMotion.value = motionQuery.matches
-  isMobilePhysicalCard = navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches
+  isMobilePhysicalCard =
+    navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches
 
   if (materialCanvas.value) {
     try {
-      const rendererOverride = import.meta.dev && new URLSearchParams(window.location.search).get('renderer') === 'webgl2'
-        ? 'webgl2'
-        : 'auto'
+      const rendererOverride =
+        import.meta.dev && new URLSearchParams(window.location.search).get('renderer') === 'webgl2'
+          ? 'webgl2'
+          : 'auto'
       materialRenderer = await createHoloMaterialRenderer(materialCanvas.value, rendererOverride)
       stage.value?.setAttribute('data-renderer', materialRenderer.backend)
-    }
-    catch (error) {
+    } catch (error) {
       materialCanvas.value.hidden = true
       stage.value?.setAttribute('data-renderer', 'css')
-      if (import.meta.dev && error instanceof Error) stage.value?.setAttribute('data-renderer-error', error.message)
+      if (import.meta.dev && error instanceof Error)
+        stage.value?.setAttribute('data-renderer-error', error.message)
     }
   }
 
@@ -605,8 +620,7 @@ onMounted(async () => {
       motionState.value = 'unavailable'
       void showMotionGate()
     }
-  }
-  else if (canUseOrientation()) {
+  } else if (canUseOrientation()) {
     const requestPermission = getMotionPermissionRequesters().length > 0
     const storedPreference = getStoredMotionPreference()
     if (!requestPermission || storedPreference === 'enabled') attachSensors()
@@ -620,16 +634,14 @@ onMounted(async () => {
       motionGateVisible.value = false
       detachSensors()
       motionState.value = 'idle'
-    }
-    else if (isInsecureMobilePreview()) {
+    } else if (isInsecureMobilePreview()) {
       const storedPreference = getStoredMotionPreference()
       if (storedPreference === 'skipped') motionState.value = 'skipped'
       else {
         motionState.value = 'unavailable'
         void showMotionGate()
       }
-    }
-    else if (canUseOrientation()) {
+    } else if (canUseOrientation()) {
       const requestPermission = getMotionPermissionRequesters().length > 0
       const storedPreference = getStoredMotionPreference()
       if (!requestPermission || storedPreference === 'enabled') attachSensors()
@@ -640,10 +652,13 @@ onMounted(async () => {
   }
   motionQuery.addEventListener('change', handleMotionPreferenceChange)
 
-  intersectionObserver = new IntersectionObserver(([entry]) => {
-    visible = entry?.isIntersecting ?? true
-    restart()
-  }, { threshold: 0.05 })
+  intersectionObserver = new IntersectionObserver(
+    ([entry]) => {
+      visible = entry?.isIntersecting ?? true
+      restart()
+    },
+    { threshold: 0.05 },
+  )
   if (stage.value) intersectionObserver.observe(stage.value)
 
   document.addEventListener('visibilitychange', handleVisibilityChange)
@@ -709,7 +724,11 @@ onBeforeUnmount(() => {
 .card-stock::after {
   position: absolute;
   inset: 0;
-  background-image: repeating-linear-gradient(115deg, rgb(81 69 117 / 0.024) 0 1px, transparent 1px 5px);
+  background-image: repeating-linear-gradient(
+    115deg,
+    rgb(81 69 117 / 0.024) 0 1px,
+    transparent 1px 5px
+  );
   content: '';
 }
 
@@ -732,7 +751,12 @@ onBeforeUnmount(() => {
     background:
       radial-gradient(circle at 16% 8%, color(display-p3 1 1 1 / 0.9), transparent 34%),
       radial-gradient(circle at 90% 95%, color(display-p3 0.5 0.4 0.76 / 0.18), transparent 40%),
-      linear-gradient(135deg, color(display-p3 0.96 0.94 0.99), color(display-p3 0.87 0.85 0.93) 52%, color(display-p3 0.94 0.91 0.97));
+      linear-gradient(
+        135deg,
+        color(display-p3 0.96 0.94 0.99),
+        color(display-p3 0.87 0.85 0.93) 52%,
+        color(display-p3 0.94 0.91 0.97)
+      );
   }
 }
 
@@ -749,7 +773,8 @@ onBeforeUnmount(() => {
   display: grid;
   min-height: 100dvh;
   place-items: center;
-  padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+  padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
   overflow: hidden;
   background: rgb(0 0 0 / 0.76);
   -webkit-backdrop-filter: blur(18px) saturate(0.72);
@@ -828,7 +853,9 @@ onBeforeUnmount(() => {
   color: #17141e;
   font-weight: 700;
   box-shadow: 0 0.8rem 2.6rem rgb(0 0 0 / 0.34);
-  transition: background-color 160ms ease, transform 160ms ease;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
 }
 
 .motion-permission-primary:hover:not(:disabled) {
@@ -888,12 +915,16 @@ onBeforeUnmount(() => {
 
 .motion-gate-enter-active,
 .motion-gate-leave-active {
-  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .motion-gate-enter-active .motion-permission-content,
 .motion-gate-leave-active .motion-permission-content {
-  transition: filter 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    filter 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .motion-gate-enter-from,
@@ -932,7 +963,9 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .holo-card {
-    box-shadow: 0 1.5rem 4rem rgb(48 42 77 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.85);
+    box-shadow:
+      0 1.5rem 4rem rgb(48 42 77 / 0.18),
+      inset 0 1px 0 rgb(255 255 255 / 0.85);
     transform: none;
     transition: none;
   }

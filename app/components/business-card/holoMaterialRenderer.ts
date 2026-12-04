@@ -22,7 +22,10 @@ export type HoloMaterialRenderer = {
 const MAX_CANVAS_DIMENSION = 4096
 const MAX_PIXEL_RATIO = 2
 
-const spectralPalette = tgpu.fn([d.f32], d.vec3f)((phase) => {
+const spectralPalette = tgpu.fn(
+  [d.f32],
+  d.vec3f,
+)((phase) => {
   'use gpu'
   const hue = std.fract(phase)
   const pink = d.vec3f(1, 0.345, 0.757)
@@ -93,8 +96,7 @@ export async function createHoloMaterialRenderer(
     if (vertexIndex === 1) {
       position = d.vec2f(3, -1)
       uv = d.vec2f(2, 1)
-    }
-    else if (vertexIndex === 2) {
+    } else if (vertexIndex === 2) {
       position = d.vec2f(-1, 3)
       uv = d.vec2f(0, -1)
     }
@@ -124,7 +126,6 @@ export async function createHoloMaterialRenderer(
 
     const foilCenter = d.vec2f(0.5 + foil.$.x * 0.31, 0.5 + foil.$.y * 0.36)
     const foilDelta = std.sub(uv, foilCenter)
-    const foilDistance = std.length(d.vec2f(foilDelta.x * aspect, foilDelta.y))
     const inertia = impulse.$.x * 0.034 - impulse.$.y * 0.026
     const diagonal = uv.x * 0.82 + uv.y * 0.34 + foil.$.x * 0.13 + foil.$.y * 0.08 + inertia
     const movement = std.saturate(std.length(foil.$) + energy.$ * 0.55)
@@ -138,17 +139,26 @@ export async function createHoloMaterialRenderer(
 
     const stripeWave = 0.5 + std.sin(diagonal * 39.5) * 0.5
     const stripeMask = std.smoothstep(0.18, 0.7, stripeWave)
-    const spectrumFocus = 1 - std.smoothstep(0.08, 0.76, std.length(d.vec2f((uv.x - 0.74) * aspect * 0.7, uv.y - 0.44)))
+    const spectrumFocus =
+      1 - std.smoothstep(0.08, 0.76, std.length(d.vec2f((uv.x - 0.74) * aspect * 0.7, uv.y - 0.44)))
     const spectrumMask = std.max(stripeMask, spectrumFocus * 0.46)
     const spectrumAmount = spectrumMask * reveal * 0.68
-    const multipliedSpectrum = std.mul(color, std.mix(d.vec3f(1, 1, 1), std.mul(localSpectrum, gamut.$), 0.94))
+    const multipliedSpectrum = std.mul(
+      color,
+      std.mix(d.vec3f(1, 1, 1), std.mul(localSpectrum, gamut.$), 0.94),
+    )
     color = std.mix(color, multipliedSpectrum, spectrumAmount)
 
-    const ringDelta = d.vec2f((uv.x - 0.73 - foil.$.x * 0.05) * aspect * 0.72, (uv.y - 0.43 - foil.$.y * 0.05) * 1.18)
+    const ringDelta = d.vec2f(
+      (uv.x - 0.73 - foil.$.x * 0.05) * aspect * 0.72,
+      (uv.y - 0.43 - foil.$.y * 0.05) * 1.18,
+    )
     const ringDistance = std.length(ringDelta)
     const ringCycle = std.fract(ringDistance * 7.15 - time.$ * energy.$ * 0.09)
-    const pinkRing = std.smoothstep(0.55, 0.6, ringCycle) * (1 - std.smoothstep(0.65, 0.7, ringCycle))
-    const cyanRing = std.smoothstep(0.7, 0.75, ringCycle) * (1 - std.smoothstep(0.82, 0.87, ringCycle))
+    const pinkRing =
+      std.smoothstep(0.55, 0.6, ringCycle) * (1 - std.smoothstep(0.65, 0.7, ringCycle))
+    const cyanRing =
+      std.smoothstep(0.7, 0.75, ringCycle) * (1 - std.smoothstep(0.82, 0.87, ringCycle))
     const ringFade = 1 - std.smoothstep(0.12, 1.05, ringDistance)
     color = std.add(color, std.mul(d.vec3f(1, 0.46, 0.855), pinkRing * ringFade * reveal * 0.012))
     color = std.add(color, std.mul(d.vec3f(0.286, 0.878, 1), cyanRing * ringFade * reveal * 0.02))

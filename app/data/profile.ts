@@ -6,13 +6,10 @@ export interface SocialProfile {
 
 export const profile = {
   name: 'Serhii Resnianskyi',
-  shortMark: 'SR',
   role: 'Software Engineer',
   email: 'serhii.resnyanskyi@gmail.com',
   location: 'Chernihiv, Ukraine',
-  timezone: 'Europe/Kyiv',
   resumePath: '/serhii-resnianskyi-cv.pdf',
-  availabilityLabel: 'Available for work',
   siteUrl: 'https://fuad.work',
   ogImage: 'https://fuad.work/images/og-image.png',
 } as const

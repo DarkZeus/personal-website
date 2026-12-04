@@ -32,11 +32,7 @@
                   <ArrowDownTrayIcon aria-hidden="true" />
                 </a>
               </div>
-              <a
-                class="qr-code focus-ring"
-                href="/"
-                aria-label="Open fuad.work"
-              >
+              <a class="qr-code focus-ring" href="/" aria-label="Open fuad.work">
                 <QrcodeVue
                   value="https://fuad.work/"
                   :size="252"
@@ -72,8 +68,9 @@
 </template>
 
 <script setup lang="ts">
-import QrcodeVue from 'qrcode.vue'
 import { ArrowDownTrayIcon, ArrowUpRightIcon } from '@heroicons/vue/24/outline'
+import QrcodeVue from 'qrcode.vue'
+
 import HoloIdentityCard from '~/components/business-card/HoloIdentityCard.vue'
 
 definePageMeta({ layout: 'card' })
@@ -92,7 +89,8 @@ useHead({
     { name: 'theme-color', content: '#000000' },
     {
       name: 'viewport',
-      content: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover',
+      content:
+        'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover',
     },
   ],
   link: [{ rel: 'canonical', href: 'https://fuad.work/card' }],
@@ -100,7 +98,11 @@ useHead({
 
 const contacts = [
   { label: 'Telegram', value: '@fuad_first', href: 'https://t.me/fuad_first' },
-  { label: 'LinkedIn', value: '/in/serhii-resnianskyi', href: 'https://www.linkedin.com/in/serhii-resnianskyi' },
+  {
+    label: 'LinkedIn',
+    value: '/in/serhii-resnianskyi',
+    href: 'https://www.linkedin.com/in/serhii-resnianskyi',
+  },
   { label: 'GitHub', value: '@DarkZeus', href: 'https://github.com/DarkZeus' },
   { label: 'Web', value: 'fuad.work', href: '/' },
 ]
@@ -129,8 +131,7 @@ async function shareContact(event: MouseEvent) {
       text: 'Save Serhii Resnianskyi as a contact.',
       url: contactUrl,
     })
-  }
-  catch (error) {
+  } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return
     const download = document.createElement('a')
     download.href = contactUrl
@@ -251,7 +252,9 @@ async function shareContact(event: MouseEvent) {
   padding-block: clamp(1.4rem, 3dvw, 2.8rem);
 }
 
-.identity-copy { min-width: 0; }
+.identity-copy {
+  min-width: 0;
+}
 
 h1 {
   margin: 0;
@@ -261,7 +264,9 @@ h1 {
   line-height: 0.78;
 }
 
-h1 span { display: block; }
+h1 span {
+  display: block;
+}
 
 h1 span:last-child {
   color: transparent;
@@ -312,7 +317,9 @@ h1 span:last-child {
 }
 
 .email-link:hover svg,
-.contact-link:hover svg { transform: translate(0.12rem, -0.12rem); }
+.contact-link:hover svg {
+  transform: translate(0.12rem, -0.12rem);
+}
 
 .qr-tile {
   display: block;
@@ -338,7 +345,9 @@ h1 span:last-child {
   text-transform: uppercase;
 }
 
-.qr-heading svg { width: 0.9rem; }
+.qr-heading svg {
+  width: 0.9rem;
+}
 
 .qr-download {
   display: grid;
@@ -420,7 +429,9 @@ h1 span:last-child {
 }
 
 @media (max-width: 42rem) {
-  .card-page { padding: 0.75rem; }
+  .card-page {
+    padding: 0.75rem;
+  }
 
   .card-stage {
     width: min(28rem, calc(100dvw - 1.5rem), calc((100dvh - 1.5rem) * 0.68));
@@ -428,8 +439,12 @@ h1 span:last-child {
     margin: 0;
   }
 
-  .credential-face { padding: 1.25rem; }
-  .credential-header { grid-template-columns: auto 1fr; }
+  .credential-face {
+    padding: 1.25rem;
+  }
+  .credential-header {
+    grid-template-columns: auto 1fr;
+  }
 
   .credential-main {
     grid-template-columns: 1fr;
@@ -439,15 +454,21 @@ h1 span:last-child {
     padding-block: 1.15rem;
   }
 
-  h1 { font-size: clamp(2.8rem, 13.4dvw, 4.1rem); }
-  .role { margin-top: 1rem; }
+  h1 {
+    font-size: clamp(2.8rem, 13.4dvw, 4.1rem);
+  }
+  .role {
+    margin-top: 1rem;
+  }
 
   .email-link {
     margin-top: 0.85rem;
     padding-block: 0.65rem;
   }
 
-  .email-link svg { bottom: 0.75rem; }
+  .email-link svg {
+    bottom: 0.75rem;
+  }
 
   .qr-tile {
     grid-row: 3;
@@ -458,8 +479,9 @@ h1 span:last-child {
   }
 
   .email-link,
-  .credential-footer { display: none; }
-
+  .credential-footer {
+    display: none;
+  }
 }
 
 @media (max-width: 32rem) {
@@ -470,6 +492,8 @@ h1 span:last-child {
 
 @media (prefers-reduced-motion: reduce) {
   .email-link svg,
-  .contact-link svg { transition: none; }
+  .contact-link svg {
+    transition: none;
+  }
 }
 </style>
