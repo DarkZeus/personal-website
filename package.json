@@ -5,6 +5,7 @@
   "scripts": {
     "build": "nuxt generate --preset static",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm build",
+    "cv:build": "tectonic --outdir public cv/serhii-resnianskyi-cv.tex",
     "deploy": "pnpm build && wrangler deploy --config wrangler.jsonc",
     "dev": "nuxt dev --port 3000",
     "dev:mobile": "nuxt dev --port 3000 --host 0.0.0.0 --tunnel",

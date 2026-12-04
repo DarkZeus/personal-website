@@ -1,0 +1,120 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{titlesec}
+
+
+\titleformat{\section}{\large\bfseries\uppercase}{\thesection}{1em}{}[\titlerule]
+\titlespacing{\section}{0pt}{*3}{*1.5}
+\setlength{\parskip}{0.5em}
+\setlength{\itemsep}{-2pt} 
+
+\begin{document}
+
+\centerline{\textbf{\LARGE Serhii Resnianskyi}}
+\centerline{Software Engineer (Web \& Mobile)}
+\centerline{Chernihiv, Ukraine}
+\vspace{1em}
+\centerline{Email: \underline{\href{mailto:serhii.resnyanskyi@gmail.com}{serhii.resnyanskyi@gmail.com}}}
+\centerline{LinkedIn: \underline{\href{https://www.linkedin.com/in/serhii-resnianskyi}{serhii-resnianskyi}} | Telegram: \underline{\href{https://t.me/fuad_first}{@fuad\_first}} | GitHub: \underline{\href{https://github.com/DarkZeus}{github.com/DarkZeus}} | Website: \underline{\href{https://fuad.work/}{fuad.work}}}
+
+\section*{Professional Profile}
+Software Engineer with 8+ years of experience building frontend and full-stack web applications. Strong expertise in React and Vue, with a focus on performance optimization, maintainable architecture, and platform modernization. Delivered measurable improvements to application performance and CI pipelines, introduced automated end-to-end testing, and collaborated across engineering, design, and product to turn complex requirements into dependable software.
+
+\section*{Work Experience}
+\noindent
+\begin{itemize}
+\item \noindent
+\textbf{Strong Middle Frontend Developer | Paybis | Fintech, Crypto}\\
+Sep 2025 -- Present\\
+- Frontend Owner for the Cross-product Terms and Consent Framework across the Paybis website and Paybis Widget, supporting MiCA authorisation and DORA/GDPR readiness\\
+- Reworked Paybis Widget architecture, bundle-chunking, and tooling: 25 ms median connection latency, 2.5$\times$ faster FCP, and 65\% shorter frontend CI runs\\
+- Researched and built a minimal-click, redirect-free Apple Pay proof of concept informing cross-product payment architecture\\
+- Introduced Playwright end-to-end testing for the Paybis Widget, from evaluation and suite design through CI/CD integration\\
+\textit{Tech Stack:} Vue 3, Pinia, Vue Router, Vuex, Nuxt, SCSS, Tailwind CSS, Playwright
+
+\item \noindent
+\textbf{Middle Software Engineer (Web \& Mobile) | LeverX, Kyiv | Outsource, Outstaff}\\
+Oct 2021 -- Dec 2024 (3 years, 2 months)\\
+- Cut rendering time by 50\% on heavy data-visualization components alongside design and product\\
+- Built an offline-first IndexedDB proof of concept keeping core workflows running during network outages\\
+- Standardized core table architecture to remove rendering bottlenecks and share patterns across product areas\\
+- Migrated builds from Webpack to Vite ($-$60\% build time), upgraded React/Material UI, and transitioned production codebases from Vue 2 to Vue 3\\
+- Designed and implemented client-side filtering and pagination over locally cached datasets, reducing server-side load\\
+\textit{Tech Stack:} React, Redux, SCSS, Material UI, Vue 2, Vuex, Vue 3, TypeScript, Pinia, Nuxt 3, RESTful APIs, CI/CD pipeline, GitHub, GitHub Actions, AWS, Azure DevOps, Azure Blob Storage
+
+\hspace{0.5cm}\textit{\footnotesize Client projects completed under confidentiality agreements}
+
+\item \noindent
+\textbf{Software Engineer | PJSC Chernihivoblenergo | Energy, Utilities}\\
+Dec 2018 -- Sep 2021 (2 years, 9 months)\\
+Architected and delivered web platform for regional electrical distribution company, supporting critical business operations including HR management, asset inventory, and service coordination. Developed full-stack solutions using Laravel and Vue 2 that enabled efficient management of infrastructure serving residential and commercial customers across Chernihiv region.\\
+\textit{Tech Stack:} Laravel, Vue 2, PostgreSQL/MySQL.
+
+\end{itemize}
+
+\newpage
+\section*{Technical Skills}
+\begin{itemize}
+    \item \textbf{Frontend Development:} JavaScript (ES6+), TypeScript, HTML5, CSS3/SCSS/BEM, React, Redux (RTK), Vue.js 2/3, Pinia, Vue Router, VueUse, Zustand, TanStack (Query, Router, Store, Table), Svelte 5 / SvelteKit, Zod, Valibot
+    \item \textbf{Browser \& Web Platform:} WebGPU / WebGL2, WebCodecs, Web Audio, WebAuthn / Passkeys, View Transitions API
+    \item \textbf{Backend \& Auth:} Node.js (Hono, Express, NestJS), Bun, PHP (Laravel), Python (FastAPI, Django, Flask), Better Auth, Drizzle ORM
+    \item \textbf{Full-Stack Frameworks:} TanStack Start, Next.js, Nuxt
+    \item \textbf{UI Libraries \& Design:} Tailwind CSS, Base UI, Reka UI, Bits UI, Shadcn/UI, Material UI, Chakra UI, Nuxt UI
+    \item \textbf{Build \& Code Quality:} Vite, Webpack, Oxc (Oxlint, Oxfmt), ESLint, pnpm, npm
+    \item \textbf{Testing:} Playwright (E2E), Vitest, Testing Library, axe-core, Jest
+    \item \textbf{Databases:} PostgreSQL, MySQL, SQLite, IndexedDB, Redis
+    \item \textbf{DevOps \& Tools:} Git, Linux, Nginx, Apache HTTP, Docker (basic)
+    \item \textbf{Cloud \& Infrastructure:} Cloudflare (Workers, Workers AI, AI Gateway, D1, R2, KV, Wrangler, DNS, CDN), AWS (EC2, S3), Vercel, Netlify
+    \item \textbf{Professional Tools:} Figma, Adobe Photoshop, JetBrains IDEs, Jira, Confluence, Notion, Slack, Yaak, Postman, TablePlus, pgAdmin
+    \item \textbf{AI \& Generative Media:} Ollama (self-hosted models), Claude, Codex, Gemini (Antigravity), OpenRouter, ComfyUI generative image \& video workflows (SD 1.6, MiniMax H3), Prompt Engineering, AI-assisted development workflows
+\end{itemize}
+
+\section*{Selected Projects}
+\begin{itemize}
+    \item \textbf{\href{https://yata.to/}{Yata --- Privacy-First Translation Workspace}} \textit{(Live)}\\
+    Keyboard-first translator that runs online or offline in the browser, with inline word alternatives. Stores no translation history.\\
+    \textit{Tech Stack:} SvelteKit, Cloudflare Workers, TypeScript
+    \item \textbf{\href{https://github.com/DarkZeus/yaffw}{YAFFW --- Browser-Native Media Editor}} \textit{(Open source)}\\
+    Local-first video and multitrack audio editor running entirely in the browser with WebCodecs, Mediabunny, and WebGPU/WebGL2 frame scrubbing. Features Cut and Audio mixing workspaces with zero server uploads.\\
+    \textit{Tech Stack:} React, TanStack, WebCodecs, Mediabunny, WebGPU/WebGL2, TypeScript
+    \item \textbf{\href{https://fuad.work/}{Personal Portfolio}}\\
+    Static portfolio and engineering Blog with a standalone WebGPU/WebGL2 holographic business card.\\
+    \textit{Tech Stack:} Nuxt 4, Vue 3, Tailwind CSS, TypeScript, TypeGPU, Cloudflare Workers
+\end{itemize}
+
+\section*{Professional Development \& Community}
+\begin{itemize}
+    \item \href{https://static.frontendmasters.com/ud/c/bae1a70cbd/svRMuXHpHA/javascript-cpu-vm.pdf}{\textbf{Bare Metal JavaScript: The JavaScript Virtual Machine}} --- Mi\v{s}ko Hevery, Frontend Masters (Aug 2025)
+    \item \href{https://static.frontendmasters.com/ud/c/bae1a70cbd/aPVwjxMZsP/algorithms.pdf}{\textbf{The Last Algorithms Course You'll Need}} --- Michael Paulson, Frontend Masters (Aug 2025)
+    \item \href{https://animations.dev/certificate/c1c416ee-96cf-4e70-9269-78e3b4404e68}{\textbf{Animations on the Web}} --- Emil Kowalski (Feb 2025)
+    \item Provide voluntary mentorship to junior developers on web development best practices and career guidance.
+    \item Contribute to open-source and self-hosting communities, with an interest in privacy-first software and user-controlled AI models.
+\end{itemize}
+
+\section*{Education}
+\begin{itemize}
+    \item \textbf{Bachelor's Degree in Mathematical Modeling and Cybersecurity} \\
+    Chernihiv Polytechnic National University, Ukraine | 2017--2021
+\end{itemize}
+
+\section*{Languages}
+\begin{itemize}
+    \item Ukrainian (Native)
+    \item English (Upper-Intermediate)
+    \item Polish (Basic)
+\end{itemize}
+
+\section*{Personal Traits \& Abilities}
+\begin{itemize}
+    \item Proven ability to diagnose and resolve complex performance issues through systematic analysis and evidence-based optimization strategies
+    \item Effective cross-functional team member, collaborating seamlessly with design and product stakeholders to translate requirements into user-focused technical solutions
+    \item Expertise in refactoring legacy systems while maintaining stability, improving code quality and developer productivity
+    \item Deep understanding of database design principles, query optimization, and data modeling for scalable applications
+    \item Versatile in both technical implementation and design collaboration, ensuring cohesive product development
+\end{itemize}
+
+\end{document}

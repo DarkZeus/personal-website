@@ -19,6 +19,7 @@ pnpm typecheck    # Run Nuxt TypeScript / vue-tsc type checking
 pnpm typecheck:ts # Run fast Rust tsrs type checking on TypeScript files
 pnpm build        # Generate static site (nuxt generate --preset static)
 pnpm check        # Run lint + format:check + typecheck + static build
+pnpm cv:build     # Compile cv/serhii-resnianskyi-cv.tex into public/serhii-resnianskyi-cv.pdf via Tectonic
 pnpm fonts:subset # Manually regenerate committed self-hosted WOFF2 subsets + fonts.css
 pnpm preview      # Build and preview locally via Wrangler
 pnpm deploy       # Build and deploy via Wrangler (wrangler.jsonc)
@@ -47,8 +48,9 @@ pnpm deploy       # Build and deploy via Wrangler (wrangler.jsonc)
     - `usePageSeo.ts` — Unified titles, descriptions, OG/Twitter meta, and canonical URLs
   - `utils/` — Client utilities (`date.ts` for UTC blog dates and live tenure formatting)
   - `layouts/` — `default.vue` (Monolith portfolio shell) and `card.vue` (standalone `/card`)
-  - `assets/css/main.css` — Single source of truth for Tailwind v4 `@theme static` 0-chroma OKLCH tokens, base typography, `.focus-ring`, `.monolith-link`, `.blog-prose`, reduced-motion, and print styles (imports generated `assets/css/fonts.css`)
-- `scripts/subset-fonts.py` — Manual `uv run` script that subsets/instances Inter (`wght=500`, `opsz 14..32`) and IBM Plex Mono Medium (renamed `Fuad Mono` per OFL RFN `"Plex"`) into committed core/extended WOFF2 splits in `public/fonts/` and `app/assets/css/fonts.css`
+  - `assets/css/main.css` — Single source of truth for Tailwind v4 `@theme static` 0-chroma OKLCH tokens, base typography, `.focus-ring`, `.monolith-link`, `.blog-prose`, reduced-motion, and print styles (`assets/css/fonts.css` is imported only by `layouts/default.vue` so `/card` excludes portfolio font bytes)
+- `cv/` — LaTeX source (`serhii-resnianskyi-cv.tex`) compiled manually via `pnpm cv:build` (`tectonic`) into `public/serhii-resnianskyi-cv.pdf`
+- `scripts/subset-fonts.py` — Manual `uv run` script that subsets/instances Inter (`wght=500`, `opsz 14..32`, embedding `inter-core` as base64 in `app/assets/css/fonts.css`) and IBM Plex Mono Medium (renamed `Fuad Mono` per OFL RFN `"Plex"`) into committed WOFF2 files in `public/fonts/` and `app/assets/css/fonts.css`
 - `content/blog/` — Git-authored Markdown Blog Posts (validated by `content.config.ts`, pre-rendered at `/blog/<slug>`)
 - `utils/experience.ts` — Shared career duration helper imported by `nuxt.config.ts`
 - `public/` — Static assets (`fonts/`, `serhii-resnianskyi-cv.pdf`, `serhii-resnianskyi.vcf`, `images/`, `favicon.svg`, `favicon.ico`, `sw.js`) and Cloudflare static config (`_headers`, `_redirects`)
@@ -77,4 +79,4 @@ pnpm deploy       # Build and deploy via Wrangler (wrangler.jsonc)
    - For **Yata**, never name LLM providers and use plain English ("runs online or offline in the browser" — avoid technical jargon such as "streaming cloud" or "Chrome Built-in AI").
    - For **YAFFW**, never mention FFmpeg; currently features **Cut** and **Audio** workspaces only; keep landing, app, and GitHub URLs accurate.
 6. **Standalone `/card`:** Keep `app/pages/card.vue`, `app/layouts/card.vue`, and `app/components/business-card/**` strictly isolated from main portfolio chrome and Monolith tokens.
-7. **Self-Hosted Web Fonts (`scripts/subset-fonts.py`):** Font subsetting is a manual step — never wire it into `pnpm build`. Run `pnpm fonts:subset` (`uv run scripts/subset-fonts.py`) and commit `public/fonts/*.woff2` + `app/assets/css/fonts.css` whenever content needs characters outside ASCII + Latin-1 + Latin Extended-A + core punctuation, a symbol should move between `ext` and `core`, CSS adds a weight other than `500`, `font-style: italic`, `hyphens: auto`, or a stripped OpenType feature, or upstream font versions change. Keep `Fuad Mono` renamed (OFL RFN `"Plex"`), keep `font-display: swap` and existing fallback stacks untouched, and never insert a generated fallback `@font-face` between `ext` and `core`.
+7. **Self-Hosted Web Fonts (`scripts/subset-fonts.py`):** Font subsetting is a manual step — never wire it into `pnpm build`. Run `pnpm fonts:subset` (`uv run scripts/subset-fonts.py`) and commit `public/fonts/*.woff2` + `app/assets/css/fonts.css` whenever content needs characters outside ASCII + Latin-1 + Latin Extended-A + core punctuation, a symbol should move between `ext` and `core`, CSS adds a weight other than `500`, `font-style: italic`, `hyphens: auto`, or a stripped OpenType feature, or upstream font versions change. Keep `Fuad Mono` renamed (OFL RFN `"Plex"`), keep `inter-core` inlined with `font-display: block` and external splits on `font-display: fallback`, keep metric-matched `'Inter Fallback'` / `'Fuad Mono Fallback'` listed after `'Inter'` / `'Fuad Mono'` in `--font-sans` / `--font-mono`, and never insert a fallback `@font-face` between `ext` and `core`.
