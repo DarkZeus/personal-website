@@ -1,6 +1,6 @@
 ---
 title: "Turning Fragile Career Page Scraping into a Typed Multi-Site Monitor"
-description: "A debugging story about Vue bundles, Teamtailor pages, inline job data, and the adapter pattern that fell out of it."
+description: "How debugging Vue bundles, Teamtailor HTML, and inline job data turned a one-off scraper into a typed multi-site monitor."
 date: "2026-05-07"
 category: "Engineering"
 tags:
@@ -12,25 +12,19 @@ tags:
   - architecture
 ---
 
-# Case Study: Turning Fragile Career Page Scraping into a Typed Multi-Site Monitor
+The HTML said there were no open roles. The JavaScript bundle disagreed.
 
-A debugging story about Vue bundles, Teamtailor pages, inline job data, and the adapter pattern that fell out of it.
-
-## The Page Said No Jobs. The Bundle Disagreed
-
-The page said there were no open positions. The JavaScript bundle disagreed.
-
-That was the start of what I thought would be a small scraping task: I wanted Telegram notifications when a few game studio career pages changed. I already had an older script that worked against a server-rendered PHP careers page. It fetched the page, pulled vacancies out of the HTML with a selector, compared the result against the previous run, and sent a Telegram message if something changed.
+That was the start of what looked like a quick script: send me a Telegram message whenever a few game studios updated their careers pages. I already had an older script for a server-rendered PHP page. It fetched the HTML, matched vacancies with a CSS selector, diffed against the last run, and pinged Telegram on changes.
 
 Simple, useful, done.
 
-Then I pointed it at the new GSC Game World careers page. The server-rendered HTML showed the empty state: no jobs. But the actual website, after the client app finished doing its work, had open positions. The old mental model, "fetch HTML and parse the jobs," was suddenly too small for the modern page in front of me.
+Then I pointed it at the redesigned GSC Game World careers page. The initial HTML showed an empty state—no jobs—yet the live page in the browser had open positions once the client app booted. "Fetch HTML and query the DOM" no longer matched how the site worked.
 
-So the task changed from "write a scraper" to "figure out how each site actually delivers its job data."
+The job stopped being "write a scraper" and became "find out how each site actually ships its job data."
 
-## The Old Script Was Useful Until the Website Changed Shape
+## The old script worked until the page changed shape
 
-The original workflow was not bad code. It matched the old website well:
+The original loop was fine for server-rendered markup:
 
 ```text
 fetch careers page
@@ -40,51 +34,49 @@ send Telegram notifications for added or removed items
 repeat every hour
 ```
 
-For a server-rendered page, this is a perfectly reasonable shape. The page source contains the same vacancies a user sees, so the scraper can stay small.
+When the initial HTML contains the same list a visitor sees, a small script is all you need.
 
-The weakness was not the script itself. The weakness was the assumption under it: that the vacancy list existed in the initial HTML. Once the site moved to a partially server-rendered, partially client-rendered Vue app, that assumption stopped being true.
+The flaw wasn't the code—it was the assumption underneath it. Once GSC moved to a hybrid server/client Vue app, the initial HTML response was no longer the source of truth.
 
-The first HTML response still mattered, but it was no longer the source of truth.
+## Three sites, three delivery paths
 
-## Three Sites, Three Rendering Strategies
+Adding more studios made the real shape of the problem obvious.
 
-Once I started looking at multiple studios, the pattern became more interesting.
-
-GSC Game World was the original mystery. The HTML rendered the empty state, but the Vue code loaded careers from a content helper. In the downloaded bundle, the careers page called something equivalent to:
+**GSC Game World** rendered an empty state in HTML while its Vue bundle fetched careers through a content helper—roughly:
 
 ```ts
 loadContent("careers")
 ```
 
-The actual vacancies were baked into a hashed JavaScript content bundle. To monitor GSC reliably, the script needed to discover the current content loader asset, import it, call the loader, and normalize the active careers.
+The vacancies lived inside a hashed JavaScript content bundle. Monitoring GSC meant discovering the current loader asset, importing it, invoking the loader, and normalizing active roles.
 
-Embark Studios was different. Their careers page is hosted through Teamtailor, and the job list was available in server-rendered HTML under a jobs list container. No browser automation needed, no bundle spelunking. It just needed an HTML parser tuned to Teamtailor's shape.
+**Embark Studios** hosted its careers page on Teamtailor, where jobs were already present in server-rendered HTML under a jobs container. No headless browser, no bundle inspection—just HTML parsing tuned to Teamtailor's markup.
 
-CD PROJEKT RED was different again. The visible accordion container was empty in the initial HTML, but the page included an inline data assignment:
+**CD PROJEKT RED** took a third route. The visible accordion was empty in the initial HTML, but the page shipped an inline script assignment:
 
 ```js
 window.cdpData.jobsData = [...]
 ```
 
-That was better than scraping cards. The page had already handed over structured job objects with ids, names, locations, projects, categories, remote flags, and SmartRecruiters URLs.
+That beat scraping cards: structured objects with IDs, titles, locations, projects, categories, remote flags, and SmartRecruiters URLs.
 
-So the final system needed to support three strategies:
+The monitor needed three strategies:
 
-- GSC: discover and import a Vue content bundle.
-- Embark: parse Teamtailor server-rendered job list HTML.
-- CD PROJEKT RED: parse inline `window.cdpData.jobsData`.
+- **GSC:** discover and import a hashed Vue content bundle.
+- **Embark:** parse server-rendered Teamtailor HTML.
+- **CD PROJEKT RED:** extract inline `window.cdpData.jobsData`.
 
-The important realization was that these differences should stop at the edge of each website adapter. The rest of the monitor should not care whether a job came from a Vue bundle, an HTML list, or an inline JavaScript array.
+The key boundary was keeping those quirks inside each site's adapter. Nothing downstream should care whether a job came from a Vue bundle, HTML, or an inline JS array.
 
-## The Adapter Pattern Was Not The Starting Point
+## The adapter pattern came second
 
-I did not start by deciding, "This needs an adapter pattern."
+I didn't start by designing an adapter framework.
 
-The first working version solved GSC only. It discovered the content loader, extracted the careers, saved local state, and sent Telegram messages. That was enough to prove the idea.
+Version one handled GSC alone: find the content loader, extract roles, write local state, and send Telegram alerts. That proved the loop.
 
-The adapter pattern became obvious only after adding more sites. Embark and CDPR did not share GSC's rendering strategy, but they did share the same desired output: a normalized list of career items.
+The adapter seam only became obvious once Embark and CDPR entered the picture. Three different fetching strategies, one shared output: a normalized list of career items.
 
-That led to a small adapter interface:
+That collapsed into a tiny interface:
 
 ```ts
 type CareerAdapter = (
@@ -93,15 +85,11 @@ type CareerAdapter = (
 ) => Promise<CareerItem[]>;
 ```
 
-Each adapter owns the weirdness of one website. The monitor runner owns everything else: polling, diffing, saving snapshots, formatting notifications, and deciding whether to alert.
+Each adapter absorbs the weirdness of one site. The runner handles everything shared: polling, diffing, snapshots, formatting, and alerting. Adding another studio means writing one adapter and adding one config entry—not threading site-specific branches through the whole script.
 
-That separation made the project easier to extend. Adding a new website no longer means threading new scraping rules through the whole script. It means adding one adapter and one config entry.
+## Normalizing jobs into career items
 
-## Normalizing Jobs Into Career Items
-
-The shared model is intentionally small. The monitor does not need every field a careers platform exposes. It needs enough information to identify a vacancy, display it, link to it, and detect meaningful changes.
-
-The normalized shape looks like this:
+The shared model stays intentionally minimal: just enough to identify a role, display it, link to it, and detect meaningful edits.
 
 ```ts
 type CareerItem = {
@@ -116,15 +104,13 @@ type CareerItem = {
 };
 ```
 
-The `contentHash` is the key detail. Each adapter decides which source fields are meaningful for that site, then the shared career item module hashes those fields consistently.
+`contentHash` does the quiet heavy lifting. Each adapter picks the fields that matter for its source, and a shared helper hashes them consistently.
 
-That means the diffing code does not need to know why a CDPR job has a project, why an Embark job has a Teamtailor URL, or why a GSC job has localized fields. It only compares stable ids and content hashes.
+The differ doesn't need to know why a CDPR listing carries a project name, why Embark uses Teamtailor URLs, or why GSC has localized fields. It only compares stable IDs and hashes. Messy source quirks get resolved once at the edge.
 
-In other words, the messy part of each website is handled once, close to the adapter. After that, the rest of the system deals with plain career items.
+## One registry, three adapters
 
-## One Registry, Three Website Adapters
-
-The strategy registry is deliberately boring:
+The strategy registry is deliberately plain:
 
 ```ts
 const adapters = {
@@ -134,7 +120,7 @@ const adapters = {
 };
 ```
 
-The config chooses which strategy each monitor uses:
+Config binds each site to its strategy:
 
 ```json
 {
@@ -145,15 +131,11 @@ The config chooses which strategy each monitor uses:
 }
 ```
 
-This is the part of the design I like most. The interface is small, but there is a lot of behavior behind it. One adapter can do simple HTML extraction. Another can discover a hashed JavaScript bundle and import it. Another can parse inline data. The runner does not change.
+A narrow interface with very different behavior behind it—HTML extraction, hashed bundle import, or inline JSON parsing—without touching the runner. That is the kind of abstraction I trust: one forced by real variation, not invented upfront.
 
-That is the kind of abstraction I trust: it appeared because the code had real variation, not because I wanted a pattern in advance.
+## Keeping it running
 
-## Making It Actually Run
-
-The monitor runs on a small VPS with Bun and `systemd`. That part is not glamorous, but it matters. A personal automation is only useful if it keeps running after the terminal closes.
-
-The service file is intentionally simple:
+The monitor runs on a small VPS with Bun and `systemd`. Nothing glamorous, just reliable after you close the terminal:
 
 ```ini
 [Unit]
@@ -173,9 +155,9 @@ RestartSec=10
 WantedBy=multi-user.target
 ```
 
-The `network-online.target` bit is a small nicety. The script immediately fetches external websites, so it is better to start after the machine believes the network is actually usable, not merely after the network stack has started.
+Waiting on `network-online.target` avoids immediate boot-time fetch failures before the network is actually routable.
 
-Each monitor writes its own snapshot:
+Each monitor stores its own snapshot file:
 
 ```text
 data/gsc.json
@@ -183,52 +165,37 @@ data/embark.json
 data/cdprojektred.json
 ```
 
-That keeps state local and easy to inspect. There is no database, queue, or external scheduler. For this use case, a Bun process plus `systemd` is enough.
+Local JSON files are trivial to inspect. No database, no queue, no external scheduler—Bun and `systemd` are plenty.
 
-## Tests: Small Fixtures Instead Of Live Websites
+## Testing with local fixtures
 
-The refactor also made the project easier to test.
+Live careers pages change—that's why the monitor exists—so tests never hit the network. Each adapter runs against local fixtures:
 
-Live careers pages change. That is the whole point of monitoring them. So the tests do not rely on live websites. Instead, each adapter has local fixtures:
+- Teamtailor HTML for Embark
+- Inline `window.cdpData.jobsData` for CDPR
+- A minimal page, app bundle, and content loader for GSC
 
-- Teamtailor HTML for the Embark-style jobs list.
-- CDPR inline `window.cdpData.jobsData`.
-- A small GSC-style page plus app bundle and content loader fixture.
+Pure modules get unit-tested in isolation:
 
-The pure modules are tested separately:
+- Diffing added, removed, updated, and unchanged roles
+- Career item hashing
+- Snapshot store reads and writes
+- Notification formatting and message chunking
 
-- diffing added, removed, updated, and unchanged items
-- career item hashing
-- snapshot store read/write behavior
-- notification formatting and message chunking
+Once adapters, runner, store, and notifier had clean seams, testing each piece stopped requiring the whole polling loop.
 
-This is where the architecture started paying rent. Once the adapters, runner, store, and notifier had real seams, tests could target each piece directly. I did not need to run the whole polling loop to check whether the Teamtailor parser still worked.
+## Pairing with Codex
 
-## Working With Codex
+I used Codex throughout as a debugging and refactoring partner.
 
-I used Codex as a debugging and refactoring partner during this project.
+The value wasn't "generate the whole app." It was fast iteration: reading downloaded bundles, tracing content-loading paths, checking hypotheses against live pages, and refactoring the working script into typed modules with fixture tests.
 
-The useful part was not having it magically "build the app." The useful part was the back-and-forth: inspecting downloaded bundles, searching for content-loading clues, testing hypotheses against live pages, and then turning the working script into a typed module structure with tests.
+It felt like pair programming. I still decided which assumptions were safe, when to stop digging, and how much structure the script actually deserved.
 
-That workflow felt closest to pair programming. I still had to decide what mattered: which assumptions were safe, when to stop digging, how much architecture was worth adding, and what shape would stay understandable after the immediate problem was solved.
+## Outcome
 
-## Outcome: A Small System With Better Seams
+The finished monitor is still small. Every hour it checks three careers pages, writes local snapshots, and pings Telegram when roles are added, removed, or changed.
 
-The final monitor is still small. It polls once an hour, checks three public careers pages, stores snapshots locally, and sends Telegram notifications when jobs are added, removed, or meaningfully updated.
+Instead of one brittle scraper with a hidden assumption, it's a typed Bun/TypeScript service with site-specific adapters, normalized items, per-site snapshots, local fixture tests, and a `systemd` unit.
 
-But it is no longer one scraper with one assumption. It is a typed Bun/TypeScript monitor with:
-
-- site-specific adapters
-- normalized career items
-- per-site snapshots
-- Telegram notifications
-- local fixture tests
-- a `systemd` service keeping it alive on a VPS
-
-The main lesson was not "always start with adapters." I think that would have been premature.
-
-The better lesson is: let real variation reveal the seams.
-
-One PHP page did not need a strategy system. One Vue page barely did. But three careers pages, each with a different rendering strategy, made the abstraction obvious. At that point, the adapter pattern was not extra architecture. It was the simplest way to keep the weirdness local.
-
-Adding another careers site now means writing another adapter, not touching the whole system. That is exactly the kind of small, practical leverage I want from architecture.
+The lesson isn't "always start with adapters"—that would have been premature for one PHP page. The lesson is **let real variation expose the seams**. One PHP page didn't need a registry; three sites with three rendering models made it the simplest way to keep the weirdness local.

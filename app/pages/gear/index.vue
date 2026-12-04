@@ -1,104 +1,107 @@
 <template>
-  <div class="studio-page pt-28 sm:pt-32">
-    <div class="studio-circle -bottom-64 -left-72 h-[39rem] w-[39rem]" aria-hidden="true"></div>
+  <div class="bento-shell space-y-2 sm:space-y-3">
+    <!-- Band 1: Intro -->
+    <header class="bento-tile p-7 sm:p-10 lg:p-12">
+      <h1 class="m-0 max-w-[34ch] text-[29.7px] font-medium leading-[1.15] tracking-[-0.02em] text-ink sm:text-[36px]">
+        Gear.
+        <span class="block font-normal text-ink-soft">Machines, desk hardware, and daily software.</span>
+      </h1>
+    </header>
 
-    <div class="studio-shell relative">
-      <header class="grid items-end gap-10 py-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-24 lg:py-16">
-        <h1 class="studio-page-title">
-          The desk
-          <span class="studio-page-title-accent">in layers</span>
-        </h1>
-        <p class="studio-lede m-0 max-w-[39ch] lg:pb-1">A working setup makes more sense as a system: each layer has a job, from raw compute to the tools that keep the work moving.</p>
-      </header>
+    <!-- Band 2: Compute (Dark Band) -->
+    <section aria-labelledby="compute-heading" class="bento-tile-dark px-7 py-10 sm:px-12 sm:py-14 lg:px-16">
+      <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-5">
+          <h2 id="compute-heading" class="m-0 text-[24px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-dark">
+            MacBook Air M4 13″
+          </h2>
+          <p class="mt-2 m-0 text-[14.5px] leading-[1.55] text-dark-muted">
+            Main development machine · Apple M4 · 24 GB RAM
+          </p>
+        </div>
 
-      <section class="mt-12 sm:mt-16" aria-label="Workstation layers">
-        <article v-for="layer in layers" :key="layer.role" class="grid gap-5 border-b studio-rule py-8 last:border-b-0 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[7.5rem_minmax(15rem,.72fr)_minmax(0,1.28fr)] lg:py-10">
-          <div class="flex items-center justify-between gap-3 self-start text-[11px] font-semibold uppercase tracking-[.09em] text-primary dark:text-primary-light">
-            <span>{{ layer.role }}</span>
-            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary dark:bg-primary-light" aria-hidden="true"></span>
+        <div class="lg:col-span-7">
+          <h3 class="m-0 text-[15px] font-medium text-ink-dark">NCASE M2 desktop workstation</h3>
+          <dl class="mt-4 m-0 grid gap-x-8 gap-y-3 border-t taste-hairline-dark pt-5 sm:grid-cols-2">
+            <div v-for="part in workstationParts" :key="`${part.label}-${part.value}`" class="flex items-baseline justify-between gap-3 text-[13.5px]">
+              <dt class="taste-mono text-[12px] text-dark-muted">{{ part.label }}</dt>
+              <dd class="m-0 text-right text-ink-dark">{{ part.value }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: Desk Hardware (Clean Hairline Ledger — No Orphan Cards) -->
+    <section aria-labelledby="desk-heading" class="bento-tile-paper px-7 py-10 sm:px-12 sm:py-14 lg:px-16">
+      <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-4">
+          <h2 id="desk-heading" class="m-0 text-[24px] font-normal leading-[1.2] tracking-[-0.02em] text-ink">
+            Desk &amp; peripherals
+          </h2>
+        </div>
+
+        <dl class="m-0 divide-y divide-[var(--taste-line)] border-t taste-hairline lg:col-span-8 lg:border-t-0">
+          <div
+            v-for="row in deskRows"
+            :key="row.category"
+            class="grid gap-2 py-5 first:pt-5 lg:first:pt-0 last:pb-0 sm:grid-cols-[9rem_1fr] sm:items-baseline sm:gap-6"
+          >
+            <dt class="taste-mono text-[12.5px] text-ink-soft">{{ row.category }}</dt>
+            <dd class="m-0 text-[14.5px] leading-[1.6] text-ink">
+              <span class="font-medium">{{ row.primary }}</span>
+              <span v-if="row.secondary" class="text-ink-soft"> · {{ row.secondary }}</span>
+            </dd>
           </div>
+        </dl>
+      </div>
+    </section>
 
-          <div>
-            <h2 class="m-0 text-[clamp(1.35rem,1.75vw,1.75rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-text dark:text-text-dark">{{ layer.primary.name }}</h2>
-            <p class="mt-2 text-[13px] leading-relaxed text-text-light dark:text-text-light-dark">{{ layer.primary.description }}</p>
-          </div>
+    <!-- Band 4: Daily Software -->
+    <section aria-labelledby="software-heading" class="bento-tile px-7 py-10 sm:px-12 sm:py-14 lg:px-16">
+      <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-4">
+          <h2 id="software-heading" class="m-0 text-[24px] font-normal leading-[1.2] tracking-[-0.02em] text-ink">
+            Daily software
+          </h2>
+        </div>
 
-          <div class="border-t studio-rule-soft pt-5 sm:col-start-2 lg:col-start-auto lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-            <h3 class="m-0 text-[15px] font-semibold leading-snug text-text dark:text-text-dark">{{ layer.support.title }}</h3>
-            <dl class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
-              <div v-for="item in layer.support.items" :key="`${item.label}-${item.value}`" class="text-xs leading-relaxed text-text-light dark:text-text-light-dark">
-                <dt class="inline font-semibold text-text dark:text-text-dark">{{ item.label }}</dt>
-                <dd class="ml-1 inline">{{ item.value }}</dd>
-              </div>
-            </dl>
+        <dl class="m-0 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:col-span-8">
+          <div v-for="tool in software" :key="tool.role" class="border-t taste-hairline pt-3">
+            <dt class="taste-mono text-[11.5px] text-ink-soft">{{ tool.role }}</dt>
+            <dd class="mt-1 m-0 text-[15px] font-medium text-ink">{{ tool.name }}</dd>
           </div>
-        </article>
-      </section>
-    </div>
+        </dl>
+      </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-const layers = [
-  {
-    role: 'Platform',
-    primary: { name: 'MacBook Air M4 13″', description: 'Main development machine · M4 · 24GB RAM' },
-    support: {
-      title: 'NCASE M2 workstation',
-      items: [
-        { label: 'CPU', value: 'AMD Ryzen 9700X' },
-        { label: 'GPU', value: 'Inno3D RTX 3090' },
-        { label: 'Memory', value: 'Corsair DDR5 64GB' },
-        { label: 'Board', value: 'ASUS TUF B650M-Plus' },
-        { label: 'Cooling', value: 'Noctua NH-D12L + NF-A12x25' },
-        { label: 'Power', value: 'CoolerMaster V SFX 1300W' },
-        { label: 'Storage', value: 'Lexar NM790 4TB' },
-        { label: 'Storage', value: 'Crucial P3 Plus 1TB' },
-      ],
-    },
-  },
-  {
-    role: 'Visual field',
-    primary: { name: 'Samsung Odyssey OLED G6', description: 'Primary 27″ OLED display · 360Hz' },
-    support: { title: 'Asus TUF Gaming VG27AQ', items: [{ label: 'Panel', value: '27″ IPS' }, { label: 'Refresh', value: '165Hz' }] },
-  },
-  {
-    role: 'Control',
-    primary: { name: 'Keychron K1', description: 'Low-profile mechanical keyboard · Gateron Brown' },
-    support: { title: 'Other controls', items: [{ label: 'Keyboard', value: 'Leopold FC750RBT' }, { label: 'Mouse', value: 'Keychron M6 · 8K polling' }] },
-  },
-  {
-    role: 'Audio path',
-    primary: { name: 'Steinberg UR22C', description: 'USB-C recording interface · 32-bit/192kHz' },
-    support: {
-      title: 'Listening and capture',
-      items: [
-        { label: 'Headphones', value: 'AKG K240 Mk.II' },
-        { label: 'Microphone', value: 'Rode NT1' },
-        { label: 'Earbuds', value: 'Apple AirPods 4' },
-        { label: 'IEMs', value: 'KZ ZS10 Pro' },
-      ],
-    },
-  },
-  {
-    role: 'Work surface',
-    primary: { name: 'Ultradesk UPLIFT Black', description: 'Electric sit/stand desk' },
-    support: { title: 'Physical base', items: [{ label: 'Finish', value: 'Black' }, { label: 'Adjustment', value: 'Electric' }] },
-  },
-  {
-    role: 'Workflow',
-    primary: { name: 'WebStorm + Ghostty', description: 'Primary IDE and terminal' },
-    support: {
-      title: 'Daily software',
-      items: [
-        { label: 'Editor', value: 'VS Code' },
-        { label: 'AI coding', value: 'Claude Code' },
-        { label: 'Browser', value: 'Brave' },
-        { label: 'Testing', value: 'Chrome' },
-        { label: 'Productivity', value: 'Raycast' },
-        { label: 'Notes', value: 'Obsidian' },
-      ],
-    },
-  },
+const workstationParts = [
+  { label: 'CPU', value: 'AMD Ryzen 9700X' },
+  { label: 'GPU', value: 'Inno3D RTX 3090' },
+  { label: 'Memory', value: 'Corsair DDR5 64 GB' },
+  { label: 'Board', value: 'ASUS TUF B650M-Plus' },
+  { label: 'Cooling', value: 'Noctua NH-D12L + NF-A12x25' },
+  { label: 'Power', value: 'CoolerMaster V SFX 1300W' },
+  { label: 'Primary SSD', value: 'Lexar NM790 4 TB' },
+  { label: 'Secondary SSD', value: 'Crucial P3 Plus 1 TB' },
+] as const
+
+const deskRows = [
+  { category: 'Displays', primary: 'Samsung Odyssey OLED G6 (27″, 360 Hz)', secondary: 'Asus TUF Gaming VG27AQ (27″ IPS, 165 Hz)' },
+  { category: 'Input', primary: 'Keychron K1 (Gateron Brown)', secondary: 'Leopold FC750RBT · Keychron M6 (8K polling)' },
+  { category: 'Audio', primary: 'Steinberg UR22C · AKG K240 Mk.II · Rode NT1', secondary: 'Apple AirPods 4 · KZ ZS10 Pro' },
+  { category: 'Desk', primary: 'Ultradesk UPLIFT Black', secondary: 'Electric sit/stand frame' },
+] as const
+
+const software = [
+  { role: 'IDE & editor', name: 'WebStorm · VS Code' },
+  { role: 'Terminal', name: 'Ghostty' },
+  { role: 'AI coding', name: 'Claude Code' },
+  { role: 'Browsers', name: 'Brave · Chrome' },
+  { role: 'Launcher', name: 'Raycast' },
+  { role: 'Notes', name: 'Obsidian' },
 ] as const
 </script>

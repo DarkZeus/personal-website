@@ -1,29 +1,38 @@
 <template>
-  <div class="studio-page pb-24 pt-28 sm:pb-32 sm:pt-32">
-    <div class="studio-circle -right-52 top-24 h-[32rem] w-[32rem]" aria-hidden="true"></div>
-    <div class="studio-shell relative">
-      <header class="grid items-end gap-10 py-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-24 lg:py-16">
-        <h1 class="studio-page-title"><span class="studio-page-title-accent">Links</span></h1>
-        <p class="studio-lede m-0 lg:pb-1">The direct routes to my work, professional profiles, email, and résumé.</p>
-      </header>
+  <div class="bento-shell space-y-2 sm:space-y-3">
+    <header class="bento-tile p-7 sm:p-10 lg:p-12">
+      <h1 class="m-0 max-w-[34ch] text-[29.7px] font-medium leading-[1.15] tracking-[-0.02em] text-ink sm:text-[36px]">
+        Links.
+        <span class="block font-normal text-ink-soft">Direct routes to my work, profiles, email, and résumé.</span>
+      </h1>
+    </header>
 
-      <section class="mt-12 border-t studio-rule sm:mt-16" aria-label="Featured links">
-        <a v-for="link in featuredLinks" :key="link.title" :href="link.url" :target="link.url.startsWith('http') ? '_blank' : undefined" :rel="link.url.startsWith('http') ? 'noopener noreferrer' : undefined" class="studio-focus studio-press-row group grid items-center gap-5 border-b studio-rule py-7 sm:grid-cols-[3rem_10rem_minmax(0,1fr)_2.5rem]">
-          <span class="grid h-12 w-12 place-items-center text-primary dark:text-primary-light" aria-hidden="true"><component :is="link.icon" class="h-6 w-6" /></span>
-          <h2 class="m-0 text-xl font-semibold text-text transition-colors group-hover:text-primary dark:text-text-dark dark:group-hover:text-primary-light">{{ link.title }}</h2>
-          <p class="m-0 text-sm leading-relaxed text-text-light dark:text-text-light-dark">{{ link.description }}</p>
-          <ArrowUpRightIcon class="h-5 w-5 text-primary transition-transform duration-150 group-hover:translate-x-1 group-hover:-translate-y-1 motion-reduce:transition-none dark:text-primary-light" aria-hidden="true" />
+    <section aria-label="Featured links" class="bento-tile-paper p-5 sm:p-8 lg:p-10">
+      <div class="divide-y divide-[var(--taste-line)]">
+        <a
+          v-for="link in featuredLinks"
+          :key="link.title"
+          :href="link.url"
+          :target="link.url.startsWith('http') ? '_blank' : undefined"
+          :rel="link.url.startsWith('http') ? 'noopener noreferrer' : undefined"
+          class="taste-focus group grid items-center gap-4 py-5 first:pt-2 last:pb-2 transition-opacity duration-150 hover:opacity-75 sm:grid-cols-[2.75rem_11rem_minmax(0,1fr)_2.25rem]"
+        >
+          <span class="grid h-10 w-10 place-items-center rounded-[10px] border taste-hairline bg-surface text-ink" aria-hidden="true">
+            <component :is="link.icon" class="h-5 w-5" />
+          </span>
+          <h2 class="m-0 text-[17px] font-medium tracking-[-0.015em] text-ink">{{ link.title }}</h2>
+          <p class="m-0 text-[14px] leading-[1.5] text-ink-soft">{{ link.description }}</p>
+          <ArrowUpRightIcon class="h-4 w-4 justify-self-end text-ink-soft transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden="true" />
         </a>
-      </section>
-    </div>
+      </div>
+    </section>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { h } from 'vue'
 import { ArrowUpRightIcon } from '@heroicons/vue/24/outline'
 
-// Custom icon components using render functions
 const GithubIcon = {
   render: () => h('svg', { viewBox: '0 0 24 24', fill: 'currentColor' }, [
     h('path', { d: 'M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z' })
@@ -43,47 +52,29 @@ const TwitterIcon = {
 }
 
 const EnvelopeIcon = {
-  render: () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2' }, [
+  render: () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6' }, [
     h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: 'M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75' })
   ])
 }
 
 const DocumentIcon = {
-  render: () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2' }, [
+  render: () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6' }, [
     h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: 'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z' })
   ])
 }
 
+const TelegramIcon = {
+  render: () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6' }, [
+    h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: 'M21 5 2 12.5l7 2.5m12-10-4 14-8-4m12-10-12 10m0 0v5l3.5-3' })
+  ])
+}
+
 const featuredLinks = [
-  {
-    title: 'GitHub',
-    description: 'Open source projects and contributions',
-    url: 'https://github.com/DarkZeus',
-    icon: GithubIcon
-  },
-  {
-    title: 'LinkedIn',
-    description: 'Professional network and experience',
-    url: 'https://www.linkedin.com/in/serhii-resnianskyi/',
-    icon: LinkedInIcon
-  },
-  {
-    title: 'Twitter / X',
-    description: 'Thoughts and updates',
-    url: 'https://twitter.com/first_fuad',
-    icon: TwitterIcon
-  },
-  {
-    title: 'Email',
-    description: 'Get in touch directly',
-    url: 'mailto:serhii.resnyanskyi@gmail.com',
-    icon: EnvelopeIcon
-  },
-  {
-    title: 'Resume / CV',
-    description: 'Download my resume',
-    url: '/serhii-resnianskyi-cv.pdf',
-    icon: DocumentIcon
-  },
-]
+  { title: 'GitHub', description: 'Source code and side projects', url: 'https://github.com/DarkZeus', icon: GithubIcon },
+  { title: 'LinkedIn', description: 'Work history and profile', url: 'https://www.linkedin.com/in/serhii-resnianskyi/', icon: LinkedInIcon },
+  { title: 'Telegram', description: '@fuad_first', url: 'https://t.me/fuad_first', icon: TelegramIcon },
+  { title: 'Twitter / X', description: 'Short updates and links', url: 'https://twitter.com/first_fuad', icon: TwitterIcon },
+  { title: 'Email', description: 'serhii.resnyanskyi@gmail.com', url: 'mailto:serhii.resnyanskyi@gmail.com', icon: EnvelopeIcon },
+  { title: 'Résumé (PDF)', description: 'Direct PDF download', url: '/serhii-resnianskyi-cv.pdf', icon: DocumentIcon },
+] as const
 </script>

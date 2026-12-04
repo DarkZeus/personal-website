@@ -5,46 +5,36 @@
     :href="as === 'a' ? href : undefined"
     :type="as === 'button' ? type : undefined"
     :class="[
-      'group relative inline-flex min-h-12 items-center justify-center rounded-lg px-7 py-3 text-[15px] font-semibold transition-colors duration-150 active:scale-[0.98] motion-reduce:transition-none',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-      'dark:focus-visible:ring-offset-void-black',
+      'group inline-flex min-h-[40px] items-center justify-center rounded-full px-5 py-2.5 text-[15px] font-normal leading-[1.25] tracking-[-0.01em] transition-[opacity,background-color,color,transform] duration-150 ease-out motion-reduce:transition-none',
+      static ? '' : 'active:scale-[0.96] motion-reduce:active:scale-100',
       variantClasses
     ]"
     v-bind="$attrs"
   >
-    <span class="inline-flex items-center gap-3 whitespace-nowrap">
+    <span class="inline-flex items-center gap-2.5 whitespace-nowrap">
       <slot />
     </span>
   </component>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import { NuxtLink } from '#components'
 
-const props = defineProps({
-  variant: {
-    type: String,
-    default: 'primary',
-    validator: (value) => ['primary', 'ghost'].includes(value)
-  },
-  as: {
-    type: String,
-    default: 'button',
-    validator: (value) => ['button', 'a', 'NuxtLink'].includes(value)
-  },
-  to: {
-    type: String,
-    default: ''
-  },
-  href: {
-    type: String,
-    default: ''
-  },
-  type: {
-    type: String,
-    default: 'button'
-  }
+const props = withDefaults(defineProps<{
+  variant?: 'primary' | 'ghost' | 'glass' | 'dark'
+  as?: 'button' | 'a' | 'NuxtLink'
+  to?: string
+  href?: string
+  type?: string
+  static?: boolean
+}>(), {
+  variant: 'primary',
+  as: 'button',
+  to: '',
+  href: '',
+  type: 'button',
+  static: false,
 })
 
 const componentType = computed(() => {
@@ -55,9 +45,13 @@ const componentType = computed(() => {
 const variantClasses = computed(() => {
   switch (props.variant) {
     case 'primary':
-      return 'bg-primary text-white hover:bg-primary-dark dark:bg-primary-light dark:text-void-black dark:hover:bg-primary'
+      return 'taste-focus bg-accent text-white hover:bg-accent-hover'
     case 'ghost':
-      return 'text-primary hover:bg-primary/[0.06] dark:text-primary-light dark:hover:bg-primary-light/10'
+      return 'taste-focus bg-pill text-ink-muted hover:bg-pill-hover hover:text-ink'
+    case 'glass':
+      return 'taste-focus glass-pill text-ink hover:opacity-90'
+    case 'dark':
+      return 'taste-focus-dark bg-dark-surface text-ink-dark/90 shadow-[inset_0_0_0_1px_var(--taste-dark-line)] hover:bg-dark-surface-hover hover:text-ink-dark'
     default:
       return ''
   }

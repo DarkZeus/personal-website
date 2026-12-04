@@ -1,136 +1,87 @@
 <template>
-  <motion.nav
-    aria-label="Primary navigation"
-    class="studio-nav fixed top-0 left-1/2 -translate-x-1/2 z-50 w-full will-change-transform transition-shadow"
-    :class="isScrolled ? 'ring-1 ring-text/[0.1] dark:ring-border-dark shadow-lg dark:shadow-glass-dark' : 'ring-1 ring-transparent shadow-none'"
-    :style="{
-      width: navWidth,
-      y: navOffset,
-      borderRadius: navRadius,
-      backdropFilter: navBlur
-    }"
-  >
-    <div class="bg-soft-titanium/50 dark:bg-void-black/55 backdrop-blur-sm px-4 sm:px-6 py-3 will-change-transform rounded-[inherit]">
-      <div class="flex items-center justify-between">
-        <NuxtLink to="/" class="font-display text-[17px] font-semibold tracking-[-0.03em] text-primary transition-opacity hover:opacity-80 dark:text-primary-light">Serhii Resnianskyi</NuxtLink>
-        
-        <!-- Mobile menu button -->
+  <header class="sticky top-0 z-50 bg-ground/88 backdrop-blur-md">
+    <div class="bento-shell">
+      <nav aria-label="Primary navigation" class="flex items-center justify-between gap-4 py-3.5 sm:py-4">
+        <NuxtLink
+          to="/"
+          class="taste-focus inline-flex items-center gap-2.5 rounded-full text-[15px] font-medium tracking-[-0.02em] text-ink transition-opacity duration-150 hover:opacity-75"
+        >
+          <span
+            class="grid h-6 w-6 place-items-center rounded-[7px] text-[10px] font-medium tracking-[-0.03em] text-ink bento-mesh"
+            aria-hidden="true"
+          >
+            <span class="relative z-10">SR</span>
+          </span>
+          <span>Serhii Resnianskyi</span>
+        </NuxtLink>
+
+        <!-- Hairline bridge on wide viewports -->
+        <span class="hidden h-px flex-1 bg-[var(--taste-line)] md:block" aria-hidden="true"></span>
+
+        <!-- Desktop links -->
+        <div class="hidden items-center gap-4 sm:flex">
+          <NuxtLink
+            v-for="item in menuItems"
+            :key="item.path"
+            :to="item.path"
+            class="taste-focus relative inline-flex min-h-[40px] items-center px-1.5 text-[14px] font-normal leading-[1.4] tracking-[-0.01em] text-ink-soft transition-colors duration-150 hover:text-ink hover:underline hover:underline-offset-[5px] hover:decoration-[var(--taste-ink)]"
+            active-class="!text-ink underline underline-offset-[5px] decoration-[var(--taste-accent)]"
+          >
+            {{ item.label }}
+          </NuxtLink>
+        </div>
+
+        <!-- Mobile menu toggle -->
         <button
           type="button"
-          @click="isMenuOpen = !isMenuOpen"
-          class="sm:hidden min-h-11 min-w-11 p-2 rounded-md hover:bg-primary/5 dark:hover:bg-primary/10 active:bg-primary/10 dark:active:bg-primary/20 transition-colors duration-150 will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:focus-visible:ring-primary-light dark:focus-visible:ring-offset-void-black"
+          class="taste-focus sm:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full bg-pill px-4 py-2 text-[13.5px] font-medium tracking-[-0.01em] text-ink transition-[background-color,transform] duration-150 hover:bg-pill-hover active:scale-[0.96] motion-reduce:transition-none"
           :aria-label="isMenuOpen ? 'Close menu' : 'Open menu'"
           :aria-expanded="isMenuOpen"
           aria-controls="mobile-navigation"
+          @click="isMenuOpen = !isMenuOpen"
         >
-          <span class="relative block h-6 w-6 text-text-light dark:text-text-light-dark" aria-hidden="true">
-            <svg
-              class="mobile-menu-icon absolute inset-0 h-6 w-6"
-              :class="isMenuOpen ? 'rotate-90 opacity-0' : 'rotate-0 opacity-100'"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-            <svg
-              class="mobile-menu-icon absolute inset-0 h-6 w-6"
-              :class="isMenuOpen ? 'rotate-0 opacity-100' : '-rotate-90 opacity-0'"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </span>
+          <span>{{ isMenuOpen ? 'Close' : 'Menu' }}</span>
         </button>
+      </nav>
 
-        <!-- Desktop menu -->
-        <div class="hidden sm:flex items-center space-x-4">
-          <NuxtLink 
+      <!-- Mobile menu sheet -->
+      <div
+        v-if="isMenuOpen"
+        id="mobile-navigation"
+        class="sm:hidden mb-3 rounded-[22px] bg-paper p-3 border taste-hairline"
+      >
+        <div class="grid gap-1">
+          <NuxtLink
             v-for="item in menuItems"
             :key="item.path"
-            :to="item.path" 
-            class="group relative px-4 py-2 text-text-light dark:text-text-light-dark hover:text-primary dark:hover:text-primary-light active:text-primary/80 dark:active:text-primary-light/80 transition-colors duration-150"
-            active-class="text-primary dark:text-primary-light [&>div]:opacity-100"
+            :to="item.path"
+            class="taste-focus flex min-h-[44px] items-center justify-between rounded-[14px] px-4 py-2.5 text-[14.5px] font-normal tracking-[-0.01em] text-ink-soft transition-colors duration-150 hover:bg-surface hover:text-ink"
+            active-class="!bg-surface !text-ink"
+            @click="isMenuOpen = false"
           >
-            <span class="relative z-10 text-xs font-bold uppercase tracking-[-0.02em]">{{ item.label }}</span>
-            <div class="absolute inset-0 bg-primary/5 dark:bg-primary-light/10 opacity-0 group-hover:opacity-100 group-active:opacity-80 transition-opacity duration-150"></div>
+            <span>{{ item.label }}</span>
+            <span v-if="isActive(item.path)" class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
           </NuxtLink>
         </div>
       </div>
-
-      <!-- Mobile menu -->
-      <AnimatePresence>
-        <motion.div
-          id="mobile-navigation"
-          v-if="isMenuOpen"
-          class="sm:hidden mt-4 space-y-2 will-change-transform origin-top"
-          :initial="{ opacity: 0, y: -20, scale: 0.95 }"
-          :animate="{ opacity: 1, y: 0, scale: 1 }"
-          :exit="{ opacity: 0, y: -20, scale: 0.95 }"
-          :transition="{
-            type: 'spring',
-            stiffness: 300,
-            damping: 20
-          }"
-        >
-          <NuxtLink 
-            v-for="item in menuItems"
-            :key="item.path"
-            :to="item.path" 
-            class="block group relative px-4 py-2 text-text-light dark:text-text-light-dark hover:text-primary dark:hover:text-primary-light active:text-primary/80 dark:active:text-primary-light/80 transition-colors duration-150"
-            active-class="text-primary dark:text-primary-light [&>div]:opacity-100"
-            @click="isMenuOpen = false"
-          >
-            <span class="relative z-10 text-sm font-bold uppercase tracking-[-0.02em]">{{ item.label }}</span>
-            <div class="absolute inset-0 bg-primary/5 dark:bg-primary-light/10 rounded-md opacity-0 group-hover:opacity-100 group-active:opacity-80 transition-opacity duration-150"></div>
-          </NuxtLink>
-        </motion.div>
-      </AnimatePresence>
     </div>
-  </motion.nav>
+  </header>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue'
-import { motion, useScroll, useMotionValueEvent, AnimatePresence, useTransform } from 'motion-v'
 
 const isMenuOpen = ref(false)
-const isScrolled = ref(false)
-const { scrollY } = useScroll()
 const route = useRoute()
 
 watch(() => route.fullPath, () => {
   isMenuOpen.value = false
 })
 
-useMotionValueEvent(scrollY, "change", (latest) => isScrolled.value = latest > 10)
-
-// Create smooth interpolated values for each animated property
-const navWidth = useTransform(scrollY,
-  [0, 100],
-  ['100%', '85%'],
-  { clamp: true }
-)
-
-const navOffset = useTransform(scrollY,
-  [0, 100],
-  [0, 20],
-  { clamp: true }
-)
-
-const navRadius = useTransform(scrollY,
-  [0, 100],
-  ['0rem', '0.5rem'],
-  { clamp: true }
-)
-
-const navBlur = useTransform(scrollY,
-  [0, 100],
-  ['none', 'blur(10px)'],
-  { clamp: true }
-)
+const isActive = (path: string) => {
+  if (path === '/') return route.path === '/'
+  return route.path.startsWith(path)
+}
 
 const menuItems = [
   { path: '/', label: 'Home' },
@@ -139,18 +90,5 @@ const menuItems = [
   { path: '/blog', label: 'Blog' },
   { path: '/gear', label: 'Gear' },
   { path: '/contact', label: 'Contact' },
-]
-</script> 
-
-<style scoped>
-.mobile-menu-icon {
-  transition: opacity 150ms var(--ease-in-out), transform 150ms var(--ease-in-out);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mobile-menu-icon {
-    transform: none;
-    transition: opacity 100ms var(--ease-out);
-  }
-}
-</style>
+] as const
+</script>

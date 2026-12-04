@@ -1,46 +1,48 @@
 <template>
-  <div class="studio-page pt-28 sm:pt-32">
-    <div class="studio-circle -bottom-48 -right-52 h-[32rem] w-[32rem]" aria-hidden="true"></div>
+  <div class="bento-shell space-y-2 sm:space-y-3">
+    <header class="bento-tile p-7 sm:p-10 lg:p-12">
+      <h1 class="m-0 max-w-[34ch] text-[29.7px] font-medium leading-[1.15] tracking-[-0.02em] text-ink sm:text-[36px]">
+        Blog.
+        <span class="block font-normal text-ink-soft">Case studies on shipping software, frontend architecture, and debugging real systems.</span>
+      </h1>
+    </header>
 
-    <div class="studio-shell relative">
-      <header class="grid items-end gap-10 py-10 lg:grid-cols-[1.04fr_.96fr] lg:gap-24 lg:py-16">
-        <h1 class="studio-page-title">
-          From the
-          <span class="studio-page-title-accent">Blog</span>
-        </h1>
-        <p class="studio-lede m-0 lg:pb-1">Notes from building software, shaping interfaces, and keeping systems understandable.</p>
-      </header>
-
-      <section class="mt-12 sm:mt-16" aria-label="Blog posts">
-        <template v-if="posts?.length">
+    <section aria-label="Blog posts" class="bento-tile-paper p-5 sm:p-8 lg:p-10">
+      <template v-if="posts?.length">
+        <div class="divide-y divide-[var(--taste-line)]">
           <NuxtLink
-            v-for="(post, index) in posts"
+            v-for="post in posts"
             :key="post.path"
             :to="post.path"
-            class="studio-focus studio-press-row group grid gap-5 border-b studio-rule py-10 last:border-b-0 sm:py-12 lg:grid-cols-[11rem_minmax(0,1fr)_2.5rem] lg:gap-10"
+            class="taste-focus group grid gap-4 py-7 first:pt-2 last:pb-2 transition-opacity duration-150 hover:opacity-80 lg:grid-cols-[13rem_minmax(0,1fr)_2.5rem] lg:items-baseline lg:gap-8"
           >
-            <div>
-              <time :datetime="formatDateTime(post.date)" class="text-xs text-text-light dark:text-text-light-dark">{{ formatDate(post.date) }}</time>
-              <span class="mt-2 block text-xs font-semibold text-primary dark:text-primary-light">{{ post.category }}</span>
+            <div class="taste-mono taste-tabular text-[12.5px] text-ink-soft">
+              <time :datetime="formatDateTime(post.date)">{{ formatDate(post.date) }}</time>
+              <span class="mx-1.5" aria-hidden="true">·</span>
+              <span>{{ post.category }}</span>
             </div>
+
             <div>
-              <h2 :class="['m-0 max-w-[32ch] font-semibold leading-[1.14] tracking-[-0.03em] text-text transition-colors group-hover:text-primary dark:text-text-dark dark:group-hover:text-primary-light', index === 0 ? 'text-[clamp(1.75rem,2.5vw,2.25rem)]' : 'text-[29px]']">
+              <h2 class="m-0 max-w-[38ch] text-[22px] font-medium leading-[1.2] tracking-[-0.02em] text-ink sm:text-[24px]">
                 {{ post.title }}
               </h2>
-              <p class="mt-3 max-w-[72ch] text-sm leading-relaxed text-text-light dark:text-text-light-dark">{{ post.description }}</p>
+              <p class="mt-2.5 m-0 max-w-[66ch] text-[14px] leading-[1.58] text-ink-soft">
+                {{ post.description }}
+              </p>
             </div>
-            <span class="grid h-10 w-10 place-items-center text-primary transition-transform duration-150 group-hover:translate-x-1 motion-reduce:transition-none dark:text-primary-light" aria-hidden="true">
-              <ArrowRightIcon class="h-5 w-5" />
+
+            <span class="hidden h-9 w-9 place-items-center rounded-full border taste-hairline bg-surface text-ink transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none lg:grid" aria-hidden="true">
+              <ArrowRightIcon class="h-4 w-4" />
             </span>
           </NuxtLink>
-        </template>
-
-        <div v-else class="py-16">
-          <h2 class="m-0 text-2xl font-semibold text-text dark:text-text-dark">No posts yet</h2>
-          <p class="mt-3 text-text-light dark:text-text-light-dark">New Blog Posts will appear here once they are published.</p>
         </div>
-      </section>
-    </div>
+      </template>
+
+      <div v-else class="py-12">
+        <h2 class="m-0 text-[21.2px] font-medium text-ink">No Blog Posts yet</h2>
+        <p class="mt-2 m-0 text-[14px] text-ink-soft">New Blog Posts will appear here once published.</p>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -55,12 +57,12 @@ const { data: posts } = await useAsyncData('blog-posts', () => {
 
 useSeoMeta({
   title: 'Blog - Serhii Resnianskyi',
-  description: 'Notes from Serhii Resnianskyi on software engineering, interfaces, and web architecture.',
+  description: 'Blog Posts by Serhii Resnianskyi on frontend architecture, debugging, and shipping web software.',
   ogTitle: 'Blog - Serhii Resnianskyi',
-  ogDescription: 'Notes from Serhii Resnianskyi on software engineering, interfaces, and web architecture.',
+  ogDescription: 'Blog Posts by Serhii Resnianskyi on frontend architecture, debugging, and shipping web software.',
   ogUrl: blogUrl,
   twitterTitle: 'Blog - Serhii Resnianskyi',
-  twitterDescription: 'Notes from Serhii Resnianskyi on software engineering, interfaces, and web architecture.',
+  twitterDescription: 'Blog Posts by Serhii Resnianskyi on frontend architecture, debugging, and shipping web software.',
   twitterUrl: blogUrl,
 })
 
