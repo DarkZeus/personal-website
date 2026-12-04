@@ -20,7 +20,7 @@
           {{ profile.name }}
         </h1>
 
-        <p class="mt-4 max-w-[58ch] text-base leading-[1.6] text-ink-secondary">
+        <p class="mt-4 max-w-[36.5rem] text-base leading-[1.6] text-ink-secondary">
           <span class="font-medium text-ink">Software engineer</span> —
           {{ experienceYears }} shipping fast web interfaces and full-stack systems across React,
           Vue, and TypeScript. Based in {{ profile.location }} — open to full-time remote or hybrid
@@ -185,10 +185,23 @@
           <button
             type="button"
             data-print-hide
-            class="monolith-link focus-ring text-sm leading-[1.5] text-ink-meta transition-colors hover:text-ink"
+            class="monolith-link focus-ring inline-grid text-left text-sm leading-[1.5] text-ink-meta transition-colors hover:text-ink"
             @click="copyEmail"
           >
-            {{ copied ? 'Copied' : 'Copy' }}
+            <span
+              class="col-start-1 row-start-1"
+              :class="copied ? 'invisible' : undefined"
+              :aria-hidden="copied || undefined"
+            >
+              Copy
+            </span>
+            <span
+              class="col-start-1 row-start-1"
+              :class="copied ? undefined : 'invisible'"
+              :aria-hidden="!copied || undefined"
+            >
+              Copied
+            </span>
           </button>
 
           <span class="sr-only" aria-live="polite">

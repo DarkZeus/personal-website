@@ -142,6 +142,10 @@ async function shareContact(event: MouseEvent) {
 </script>
 
 <style scoped>
+:global(html:has(.business-card-body)) {
+  scrollbar-gutter: auto;
+}
+
 :global(.business-card-body) {
   margin: 0;
   overflow-x: hidden;

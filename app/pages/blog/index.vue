@@ -11,7 +11,7 @@
       >
         Blog
       </h1>
-      <p class="mt-3 max-w-[54ch] text-base leading-[1.6] text-ink-secondary">
+      <p class="mt-3 max-w-[35rem] text-base leading-[1.6] text-ink-secondary">
         Engineering Blog Posts on architecture, performance, and browser tools.
       </p>
     </header>

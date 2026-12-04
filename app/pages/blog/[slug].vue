@@ -20,7 +20,7 @@
           {{ currentPost.title }}
         </h1>
 
-        <p class="mt-4 max-w-[58ch] text-base leading-[1.6] text-ink-secondary">
+        <p class="mt-4 max-w-[36.5rem] text-base leading-[1.6] text-ink-secondary">
           {{ currentPost.description }}
         </p>
       </header>

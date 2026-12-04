@@ -411,12 +411,13 @@ function unbindContainerImages() {
 }
 
 function lockBodyScroll() {
-  const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
+  const beforeClientWidth = document.documentElement.clientWidth
   previousBodyOverflow = document.body.style.overflow
   previousBodyPaddingRight = document.body.style.paddingRight
   document.body.style.overflow = 'hidden'
-  if (scrollbarWidth > 0) {
-    document.body.style.paddingRight = `${scrollbarWidth}px`
+  const scrollbarDelta = document.documentElement.clientWidth - beforeClientWidth
+  if (scrollbarDelta > 0) {
+    document.body.style.paddingRight = `${scrollbarDelta}px`
   }
 }
 

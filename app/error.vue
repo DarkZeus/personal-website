@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-dvh bg-canvas text-ink">
+  <NuxtLayout>
     <PageShell>
       <template #nav>
         <ActionLink to="/" @click.prevent="goHome"> ← {{ profile.name }} </ActionLink>
@@ -16,7 +16,7 @@
       </header>
 
       <DatumRow as="div" :datum="String(statusCode)" :break-inside-avoid="false">
-        <p class="max-w-[54ch] text-base leading-[1.6] text-ink-secondary">
+        <p class="max-w-[35rem] text-base leading-[1.6] text-ink-secondary">
           {{
             isNotFound
               ? 'The page you requested does not exist or has moved.'
@@ -42,7 +42,7 @@
         </div>
       </DatumRow>
     </PageShell>
-  </div>
+  </NuxtLayout>
 </template>
 
 <script setup lang="ts">
