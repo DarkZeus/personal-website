@@ -141,16 +141,30 @@
       <BlogPostList :posts="blogPosts" show-empty />
     </SectionBlock>
 
-    <!-- Education -->
-    <SectionBlock id="education" title="Education">
-      <DatumRow as="div" :datum="educationRecord.period" break-inside-avoid>
-        <h3 class="text-base leading-[1.6] font-medium text-ink">
-          {{ educationRecord.degree }}
-        </h3>
-        <p class="mt-0.5 text-base leading-[1.6] text-ink-secondary">
-          {{ educationRecord.institution }}
-        </p>
-      </DatumRow>
+    <!-- Background -->
+    <SectionBlock id="background" title="Background">
+      <div class="space-y-6">
+        <DatumRow as="div" :datum="educationRecord.period" break-inside-avoid>
+          <h3 class="text-base leading-[1.6] font-medium text-ink">
+            {{ educationRecord.degree }}
+          </h3>
+          <p class="mt-0.5 text-base leading-[1.6] text-ink-secondary">
+            {{ educationRecord.institution }}
+          </p>
+        </DatumRow>
+
+        <DatumRow as="div" datum="Languages" :tabular="false" break-inside-avoid>
+          <p class="text-base leading-[1.6] text-ink-secondary">
+            <template v-for="(item, index) in languageRecords" :key="item.language">
+              <span class="font-medium text-ink">{{ item.language }}</span>
+              <span> ({{ item.proficiency }})</span>
+              <template v-if="index < languageRecords.length - 1">
+                {{ ' ' }}<span class="text-ink-quiet" aria-hidden="true">·</span>{{ ' ' }}
+              </template>
+            </template>
+          </p>
+        </DatumRow>
+      </div>
     </SectionBlock>
 
     <!-- Contact -->
@@ -211,6 +225,7 @@ import { onBeforeUnmount, ref } from 'vue'
 import {
   educationRecord,
   experienceRecords,
+  languageRecords,
   workRecords,
   type ExperienceRecord,
 } from '~/data/portfolio'

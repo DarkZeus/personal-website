@@ -43,6 +43,11 @@ export interface EducationRecord {
   readonly period: string
 }
 
+export interface LanguageRecord {
+  readonly language: string
+  readonly proficiency: string
+}
+
 export interface BlogPostSummary {
   readonly path: string
   readonly title: string
@@ -167,3 +172,9 @@ export const educationRecord: EducationRecord = {
   institution: 'Chernihiv Polytechnic National University',
   period: '2017 — 2021',
 }
+
+export const languageRecords: readonly LanguageRecord[] = [
+  { language: 'Ukrainian', proficiency: 'Native' },
+  { language: 'English', proficiency: 'Upper-Intermediate' },
+  { language: 'Polish', proficiency: 'Basic' },
+] as const
