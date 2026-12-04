@@ -28,6 +28,7 @@ pnpm deploy       # Build and deploy via Wrangler (wrangler.jsonc)
 ### Directory Structure
 
 - `app/` — Nuxt 4 application directory
+  - `error.vue` — Monolith error / 404 page (`404.html` static output for Cloudflare `not_found_handling: "404-page"`)
   - `pages/` — File-based routes:
     - `index.vue` — Single-page Monolith portfolio (`/`) covering intro, Experience, Projects, Blog, Education, and Contact
     - `blog/index.vue` — Blog index (`/blog`)
@@ -48,7 +49,7 @@ pnpm deploy       # Build and deploy via Wrangler (wrangler.jsonc)
   - `assets/css/main.css` — Single source of truth for Tailwind v4 `@theme static` 0-chroma OKLCH tokens, base typography, `.focus-ring`, `.monolith-link`, `.blog-prose`, reduced-motion, and print styles
 - `content/blog/` — Git-authored Markdown Blog Posts (validated by `content.config.ts`, pre-rendered at `/blog/<slug>`)
 - `utils/experience.ts` — Shared career duration helper imported by `nuxt.config.ts`
-- `public/` — Static assets (`serhii-resnianskyi-cv.pdf`, `serhii-resnianskyi.vcf`, `images/`, `favicon.svg`, `favicon.ico`, `sw.js`) and Cloudflare static config (`_headers`, `_redirects`, `_robots.txt`)
+- `public/` — Static assets (`serhii-resnianskyi-cv.pdf`, `serhii-resnianskyi.vcf`, `images/`, `favicon.svg`, `favicon.ico`, `sw.js`) and Cloudflare static config (`_headers`, `_redirects`)
 
 ### Technology Stack
 

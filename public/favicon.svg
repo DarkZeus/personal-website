@@ -1,26 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#dbe7f8" />
-      <stop offset="50%" stop-color="#c4daf8" />
-      <stop offset="100%" stop-color="#8db4f2" />
-    </linearGradient>
-    <radialGradient id="glow" cx="18%" cy="16%" r="72%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65" />
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
-    </radialGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#bg)" />
-  <rect width="64" height="64" rx="16" fill="url(#glow)" />
-  <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#172234" stroke-opacity="0.14" stroke-width="2" />
+  <style>
+    .bg { fill: #000000; }
+    .fg { fill: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #ffffff; }
+      .fg { fill: #000000; }
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="14" />
   <text
+    class="fg"
     x="32"
-    y="40"
+    y="41"
     text-anchor="middle"
     font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif"
-    font-size="26"
+    font-size="27"
     font-weight="600"
-    letter-spacing="-1"
-    fill="#172234"
+    letter-spacing="-1.2"
   >SR</text>
 </svg>

@@ -99,7 +99,7 @@ export const experienceRecords: readonly ExperienceRecord[] = [
     id: 'paybis',
     company: 'Paybis',
     field: 'Fintech, Crypto',
-    role: 'Middle Frontend Developer',
+    role: 'Strong Middle Frontend Developer',
     period: '2025 — Now',
     startDate: '2025-09-01',
     achievements: [
