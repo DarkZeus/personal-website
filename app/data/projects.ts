@@ -21,6 +21,7 @@ export interface ProjectEntry {
   readonly image: string
   readonly imageDark?: string
   readonly imageAlt: string
+  readonly imagePosition?: 'object-top' | 'object-center'
 }
 
 export interface SystemProjectEntry {
@@ -49,9 +50,10 @@ export const featuredProjects: readonly ProjectEntry[] = [
       { label: 'Open app', href: 'https://yata.to/' },
       { label: 'Read case study', to: '/blog/building-yata-a-translation-app-in-a-couple-of-evenings' },
     ],
-    image: '/images/blog/yata-light.png',
-    imageDark: '/images/blog/yata-dark.png',
-    imageAlt: 'Yata translating English text into Ukrainian',
+    image: '/images/yata-workspace-light.png',
+    imageDark: '/images/yata-workspace-dark.png',
+    imageAlt: 'Yata translation workspace showing Cloud and On-device engine switcher, English to Ukrainian translation, and inline word alternatives popover',
+    imagePosition: 'object-top',
   },
   {
     id: 'yaffw',
@@ -61,7 +63,7 @@ export const featuredProjects: readonly ProjectEntry[] = [
     description: 'Local-first video and multitrack audio editor running entirely in the browser with WebCodecs, Mediabunny, and WebGPU/WebGL2 frame scrubbing. Features Cut, multi-clip Edit, and Audio mixing workspaces with zero server uploads.',
     status: 'Open source',
     homeStack: 'React 19 · WebCodecs · WebGPU',
-    tags: ['React 19', 'TypeScript', 'WebCodecs', 'Mediabunny', 'WebGPU', 'TanStack Router'],
+    tags: ['React 19', 'TypeScript', 'WebCodecs', 'Mediabunny', 'WebGPU'],
     link: 'https://yaffw-landing.serhii-resnyanskyi.workers.dev/',
     homeLink: 'https://yaffw-landing.serhii-resnyanskyi.workers.dev/',
     homeSecondaryTo: '/projects',

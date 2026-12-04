@@ -24,7 +24,7 @@
             :alt="project.imageAlt"
             :href="project.homeLink"
             :aria-label="`Open ${project.homeTitle}`"
-            img-class="h-[15rem] w-full object-cover sm:h-[19rem]"
+            :img-class="`h-[15rem] w-full object-cover sm:h-[19rem] ${project.imagePosition ?? 'object-center'}`"
           />
 
           <div class="mt-5 px-3 sm:px-4">
