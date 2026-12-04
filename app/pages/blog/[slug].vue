@@ -88,6 +88,18 @@ usePageSeo({
   publishedTime: publishedDateTime,
 })
 
+useHead({
+  link: [
+    {
+      rel: 'preload',
+      as: 'font',
+      type: 'font/woff2',
+      href: '/fonts/mono-core.woff2',
+      crossorigin: '',
+    },
+  ],
+})
+
 const otherPosts = computed<BlogPostSummary[]>(() => {
   return allPosts.value.filter((item) => item.path !== currentPost.path)
 })

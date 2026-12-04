@@ -8,6 +8,7 @@
     "deploy": "pnpm build && wrangler deploy --config wrangler.jsonc",
     "dev": "nuxt dev --port 3000",
     "dev:mobile": "nuxt dev --port 3000 --host 0.0.0.0 --tunnel",
+    "fonts:subset": "uv run scripts/subset-fonts.py",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
     "generate": "nuxt generate --preset static",
