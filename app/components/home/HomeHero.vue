@@ -98,9 +98,15 @@
             <span class="drum-tick-track relative block h-[2.5px] w-full overflow-hidden rounded-full bg-ink/14">
               <span
                 v-if="activeDrum === idx"
-                :key="drumCycleKey"
+                :key="`fill-${drumCycleKey}`"
                 class="drum-tick-fill absolute inset-0 rounded-full bg-accent"
-                :class="{ 'is-running': drumRunning }"
+                :class="drumRunning ? (drumHandoff ? 'is-filling-handoff' : 'is-filling') : ''"
+              />
+              <span
+                v-else-if="exitingDrum === idx"
+                :key="`drain-${drumCycleKey}`"
+                class="drum-tick-drain absolute inset-0 rounded-full bg-accent"
+                @animationend="clearExitingDrum(idx)"
               />
             </span>
           </button>
@@ -127,11 +133,14 @@ import { profile } from '~/data/profile'
 const { experienceYears } = useAppConfig()
 
 const activeDrum = ref(0)
+const exitingDrum = ref<number | null>(null)
+const drumHandoff = ref(false)
 const drumCycleKey = ref(0)
 const drumRunning = ref(false)
 const prefersReducedMotion = ref(false)
 const finePointer = ref(false)
 let drumTimer: ReturnType<typeof setInterval> | null = null
+let exitingTimer: ReturnType<typeof setTimeout> | null = null
 
 const getDrumStyle = (index: number) => {
   const n = heroDrumItems.length
@@ -164,16 +173,37 @@ const getDrumStyle = (index: number) => {
   }
 }
 
+function clearExitingDrum(idx: number) {
+  if (exitingDrum.value === idx) {
+    exitingDrum.value = null
+  }
+  if (exitingTimer) {
+    clearTimeout(exitingTimer)
+    exitingTimer = null
+  }
+}
+
 function startDrumTimer() {
   if (drumTimer) clearInterval(drumTimer)
   if (prefersReducedMotion.value) return
   drumTimer = setInterval(() => {
-    activeDrum.value = (activeDrum.value + 1) % heroDrumItems.length
+    const prev = activeDrum.value
+    exitingDrum.value = prev
+    drumHandoff.value = true
+    activeDrum.value = (prev + 1) % heroDrumItems.length
     drumCycleKey.value += 1
+    if (exitingTimer) clearTimeout(exitingTimer)
+    exitingTimer = setTimeout(() => clearExitingDrum(prev), 520)
   }, 2200)
 }
 
 function jumpToDrum(index: number) {
+  if (exitingTimer) {
+    clearTimeout(exitingTimer)
+    exitingTimer = null
+  }
+  exitingDrum.value = null
+  drumHandoff.value = false
   activeDrum.value = index
   drumCycleKey.value += 1
   startDrumTimer()
@@ -245,6 +275,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (drumTimer) clearInterval(drumTimer)
+  if (exitingTimer) clearTimeout(exitingTimer)
   if (clockTimer) clearInterval(clockTimer)
 })
 </script>
@@ -283,14 +314,34 @@ onBeforeUnmount(() => {
   }
 }
 
+@keyframes drum-tick-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 .drum-tick-fill {
   transform-origin: left center;
   transform: scaleX(0);
   will-change: transform;
 }
 
-.drum-tick-fill.is-running {
+.drum-tick-fill.is-filling {
   animation: drum-tick-cadence 2200ms linear forwards;
+}
+
+.drum-tick-fill.is-filling-handoff {
+  animation: drum-tick-cadence 2140ms linear 60ms forwards;
+}
+
+.drum-tick-drain {
+  transform-origin: right center;
+  transform: scaleX(1);
+  will-change: transform;
+  animation: drum-tick-drain 420ms var(--ease-in-out) forwards;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -310,9 +361,14 @@ onBeforeUnmount(() => {
   }
 
   .drum-tick-fill,
-  .drum-tick-fill.is-running {
+  .drum-tick-fill.is-filling,
+  .drum-tick-fill.is-filling-handoff {
     animation: none;
     transform: scaleX(1);
+  }
+
+  .drum-tick-drain {
+    display: none;
   }
 }
 </style>
