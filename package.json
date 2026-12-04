@@ -4,19 +4,21 @@
 	"type": "module",
 	"scripts": {
 		"build": "nuxt generate --preset static",
+		"check": "pnpm typecheck && pnpm build",
 		"deploy": "pnpm build && wrangler deploy --config wrangler.jsonc",
 		"dev": "nuxt dev --port 3000",
 		"dev:mobile": "nuxt dev --port 3000 --host 0.0.0.0 --tunnel",
 		"generate": "nuxt generate --preset static",
+		"postinstall": "nuxt prepare",
 		"preview": "pnpm build && wrangler dev --config wrangler.jsonc",
-		"postinstall": "nuxt prepare"
+		"typecheck": "nuxt typecheck"
 	},
 	"devDependencies": {
-		"@nuxtjs/color-mode": "4.0.0",
 		"@webgpu/types": "0.1.71",
-		"autoprefixer": "^10.4.21",
 		"nuxt": "^4.3.0",
+		"typescript": "^5.9.3",
 		"unplugin-typegpu": "0.12.1",
+		"vue-tsc": "^3.1.5",
 		"wrangler": "^4.123.0"
 	},
 	"dependencies": {
@@ -26,10 +28,7 @@
 		"@nuxtjs/seo": "^3.3.0",
 		"@tailwindcss/vite": "^4.3.3",
 		"@typegpu/gl": "0.12.1",
-		"@vueuse/core": "^13.9.0",
 		"better-sqlite3": "^12.9.0",
-		"motion-v": "^2.4.0",
-		"nuxt-og-image": "^5.1.13",
 		"qrcode.vue": "^3.10.0",
 		"tailwindcss": "^4.3.3",
 		"typegpu": "0.12.0",

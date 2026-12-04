@@ -68,7 +68,7 @@ const props = withDefaults(defineProps<{
 const image = useImage()
 
 function createSource(src: string, format: ImageFormat): ResponsiveSource {
-  return image.getSizes(src, {
+  const result = image.getSizes(src, {
     sizes: props.sizes,
     densities: 'x1 x2',
     modifiers: {
@@ -76,6 +76,12 @@ function createSource(src: string, format: ImageFormat): ResponsiveSource {
       ...(format === 'png' ? {} : { quality: props.quality }),
     },
   })
+
+  return {
+    src: result.src ?? src,
+    srcset: result.srcset,
+    sizes: result.sizes,
+  }
 }
 
 function createSources(src: string): Record<ImageFormat, ResponsiveSource> {
