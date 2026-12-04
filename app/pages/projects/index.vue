@@ -66,12 +66,22 @@
               <ArrowUpRightIcon class="h-4 w-4" aria-hidden="true" />
             </a>
             <NuxtLink
-              v-if="project.caseStudy"
-              :to="project.caseStudy"
+              v-if="project.secondaryTo"
+              :to="project.secondaryTo"
               class="taste-focus inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-pill px-4 py-2 text-[14px] font-normal text-ink-muted transition-[background-color,color,transform] duration-150 hover:bg-pill-hover hover:text-ink active:scale-[0.96] motion-reduce:transition-none"
             >
-              Read case study
+              {{ project.secondaryLabel }}
             </NuxtLink>
+            <a
+              v-else-if="project.secondaryHref"
+              :href="project.secondaryHref"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="taste-focus inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-pill px-4 py-2 text-[14px] font-normal text-ink-muted transition-[background-color,color,transform] duration-150 hover:bg-pill-hover hover:text-ink active:scale-[0.96] motion-reduce:transition-none"
+            >
+              <span>{{ project.secondaryLabel }}</span>
+              <ArrowUpRightIcon class="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </article>
@@ -105,28 +115,32 @@ import UiButton from '~/components/ui/UiButton.vue'
 
 const projects = [
   {
-    title: 'Yata — AI Translation App',
-    description: 'Keyboard-first translation with Fast and Thoughtful AI modes, strict request cancellation, and privacy-first Cloudflare routing.',
+    title: 'Yata — Focused Translation Workspace',
+    description: 'Privacy-first translation app with streaming live translation, context-aware inline word and phrase alternatives, optional on-device offline mode via Chrome Built-in AI, and deliberate support for Hutsul Ukrainian and Surzhyk—retaining no history.',
     link: 'https://yata.to/',
     cta: 'Open app',
-    caseStudy: '/blog/building-yata-a-translation-app-in-a-couple-of-evenings',
-    tags: ['SvelteKit', 'Cloudflare Workers', 'Workers AI', 'Gemini', 'TypeScript'],
-    status: 'Closed beta',
+    secondaryTo: '/blog/building-yata-a-translation-app-in-a-couple-of-evenings',
+    secondaryHref: '',
+    secondaryLabel: 'Read case study',
+    tags: ['Svelte 5', 'SvelteKit', 'Cloudflare Workers', 'Chrome Built-in AI', 'TypeScript'],
+    status: 'Live',
     image: '/images/blog/yata-light.png',
     imageDark: '/images/blog/yata-dark.png',
     imageAlt: 'Yata translating English text into Ukrainian',
   },
   {
-    title: 'YAFFW — Browser-Native Video Editor',
-    description: 'In-browser video editing with timeline trimming, audio waveforms, and local FFmpeg export—no server uploads.',
-    link: 'https://github.com/DarkZeus/yaffw',
-    cta: 'View on GitHub',
-    caseStudy: '',
-    tags: ['React', 'TanStack', 'Hono', 'FFmpeg', 'TypeScript'],
-    status: 'In progress',
-    image: '/images/yaffw-browser-video-editor.png',
-    imageDark: '',
-    imageAlt: 'YAFFW browser-native video editor with a media preview and editing timeline',
+    title: 'YAFFW — Browser-Native Media Editor',
+    description: 'Local-first video and multitrack audio editor running entirely in the browser with WebCodecs, Mediabunny, and WebGPU/WebGL2 frame scrubbing. Features Cut, multi-clip Edit, and Audio mixing workspaces with zero server uploads.',
+    link: 'https://yaffw.serhii-resnyanskyi.workers.dev/',
+    cta: 'Open app',
+    secondaryTo: '',
+    secondaryHref: 'https://github.com/DarkZeus/yaffw',
+    secondaryLabel: 'Source on GitHub',
+    tags: ['React 19', 'TypeScript', 'WebCodecs', 'Mediabunny', 'WebGPU', 'TanStack Router'],
+    status: 'Open source',
+    image: '/images/yaffw-workbench-light.jpg',
+    imageDark: '/images/yaffw-workbench-dark.jpg',
+    imageAlt: 'YAFFW browser-native media editor showing video preview, audio waveform timeline, and export panel',
   },
 ] as const
 </script>

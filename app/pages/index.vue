@@ -468,9 +468,9 @@ onBeforeUnmount(() => {
 const featuredProjects = [
   {
     title: 'Yata.',
-    summary: 'Keyboard-first AI translation app built on SvelteKit and Cloudflare Workers.',
-    status: 'Closed beta',
-    stack: 'SvelteKit · Workers AI · Gemini',
+    summary: 'Privacy-first translation workspace with streaming cloud & on-device offline engines and inline alternatives.',
+    status: 'Live',
+    stack: 'Svelte 5 · SvelteKit · Cloudflare',
     link: 'https://yata.to/',
     secondaryTo: '/blog/building-yata-a-translation-app-in-a-couple-of-evenings',
     secondaryLabel: 'Case study',
@@ -480,15 +480,15 @@ const featuredProjects = [
   },
   {
     title: 'YAFFW.',
-    summary: 'Browser-native video editing workbench powered by FFmpeg without server uploads.',
-    status: 'In progress',
-    stack: 'React · TanStack · FFmpeg',
-    link: 'https://github.com/DarkZeus/yaffw',
+    summary: 'Local-first browser media editor for video cutting, multi-clip sequences, and multitrack audio mixing.',
+    status: 'Open source',
+    stack: 'React 19 · WebCodecs · WebGPU',
+    link: 'https://yaffw.serhii-resnyanskyi.workers.dev/',
     secondaryTo: '/projects',
     secondaryLabel: 'All projects',
-    image: '/images/yaffw-browser-video-editor.png',
-    imageDark: '',
-    imageAlt: 'YAFFW browser-native video editor with a media preview and editing timeline',
+    image: '/images/yaffw-workbench-light.jpg',
+    imageDark: '/images/yaffw-workbench-dark.jpg',
+    imageAlt: 'YAFFW browser-native media editor showing video preview, audio waveform timeline, and export panel',
   },
 ] as const
 
